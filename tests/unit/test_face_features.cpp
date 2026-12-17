@@ -11,8 +11,8 @@ namespace {
 
 // Eye 4 wide, opening h: p1=(0,0) p2=(1,-h/2) p3=(3,-h/2) p4=(4,0) p5=(3,h/2) p6=(1,h/2).
 std::array<Keypoint, 6> eye(float h, float scale = 1.0f, float s = 1.0f) {
-    std::array<Keypoint, 6> e{{{0, 0, s}, {1, -h / 2, s}, {3, -h / 2, s},
-                               {4, 0, s}, {3, h / 2, s}, {1, h / 2, s}}};
+    std::array<Keypoint, 6> e{
+        {{0, 0, s}, {1, -h / 2, s}, {3, -h / 2, s}, {4, 0, s}, {3, h / 2, s}, {1, h / 2, s}}};
     for (auto& k : e) {
         k.x = k.x * scale + 100.0f;
         k.y = k.y * scale + 50.0f;
@@ -22,8 +22,14 @@ std::array<Keypoint, 6> eye(float h, float scale = 1.0f, float s = 1.0f) {
 
 std::array<Keypoint, 8> mouth(float h, float s = 1.0f) {
     // 60 left corner, 61..63 upper lip, 64 right corner, 65..67 lower lip (right to left).
-    return {{{0, 0, s}, {1, -h / 2, s}, {2, -h / 2, s}, {3, -h / 2, s},
-             {4, 0, s}, {3, h / 2, s}, {2, h / 2, s}, {1, h / 2, s}}};
+    return {{{0, 0, s},
+             {1, -h / 2, s},
+             {2, -h / 2, s},
+             {3, -h / 2, s},
+             {4, 0, s},
+             {3, h / 2, s},
+             {2, h / 2, s},
+             {1, h / 2, s}}};
 }
 
 }  // namespace

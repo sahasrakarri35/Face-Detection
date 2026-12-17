@@ -6,7 +6,8 @@ namespace bcv {
 
 Pipeline::Pipeline(const AppConfig& cfg)
     : cfg_(cfg),
-      tracker_(cfg.tracker.iou_threshold, cfg.tracker.max_missed_ms, cfg.tracker.min_keypoint_score),
+      tracker_(cfg.tracker.iou_threshold, cfg.tracker.max_missed_ms,
+               cfg.tracker.min_keypoint_score),
       smoother_(cfg.smoothing.min_cutoff, cfg.smoothing.beta, cfg.smoothing.d_cutoff,
                 cfg.engine.min_keypoint_score),
       engine_(cfg.engine, cfg.calibration),

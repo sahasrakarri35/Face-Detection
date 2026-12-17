@@ -26,7 +26,8 @@ ReplayFrame parse_replay_line(const std::string& line) {
             p.ts_ms = f.ts_ms;
             for (std::size_t i = 0; i < kNumKeypoints; ++i) {
                 const auto& k = kp[i];
-                if (!k.is_array() || k.size() != 3) throw ReplayError("keypoint must be [x, y, score]");
+                if (!k.is_array() || k.size() != 3)
+                    throw ReplayError("keypoint must be [x, y, score]");
                 p.kp[i] = {k[0].get<float>(), k[1].get<float>(), k[2].get<float>()};
             }
             f.people.push_back(p);

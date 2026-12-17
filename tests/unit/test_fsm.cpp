@@ -209,7 +209,7 @@ TEST(BehaviorFsm, TimestampGapResetsToUnknown) {
     BehaviorFsm fsm{fast()};
     ASSERT_EQ(feed(fsm, kAlert, 0, 300), State::Alert);
     ASSERT_EQ(feed(fsm, kSlumped, 400, 1300), State::Alert);  // slump pending, 100 ms short
-    EXPECT_EQ(fsm.update(kSlumped, 2400), State::Unknown);     // 1.1 s gap: dwell must restart
+    EXPECT_EQ(fsm.update(kSlumped, 2400), State::Unknown);    // 1.1 s gap: dwell must restart
     EXPECT_EQ(feed(fsm, kSlumped, 2500, 3300), State::Unknown);
     EXPECT_EQ(fsm.update(kSlumped, 3400), State::Slumped);
 }

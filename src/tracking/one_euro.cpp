@@ -1,5 +1,5 @@
-#include <bcv/tracking/one_euro.hpp>
 #include <bcv/features/geometry.hpp>
+#include <bcv/tracking/one_euro.hpp>
 
 #include <cmath>
 

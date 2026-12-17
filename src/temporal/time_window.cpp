@@ -19,8 +19,7 @@ template <typename F>
 void TimeWindow::for_each_weighted(F&& f) const {
     for (std::size_t i = 0; i + 1 < samples_.size(); ++i) {
         if (!samples_[i].value) continue;
-        const std::int64_t dt =
-            std::min(samples_[i + 1].ts_ms - samples_[i].ts_ms, max_gap_ms_);
+        const std::int64_t dt = std::min(samples_[i + 1].ts_ms - samples_[i].ts_ms, max_gap_ms_);
         f(*samples_[i].value, static_cast<double>(dt));
     }
 }

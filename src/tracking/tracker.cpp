@@ -1,5 +1,5 @@
-#include <bcv/tracking/tracker.hpp>
 #include <bcv/features/geometry.hpp>
+#include <bcv/tracking/tracker.hpp>
 
 #include <algorithm>
 
@@ -53,7 +53,8 @@ std::vector<PoseFrame> Tracker::update(std::int64_t ts_ms, std::span<const PoseF
             if (v >= iou_threshold_) pairs.push_back({v, d, t});
         }
     }
-    std::sort(pairs.begin(), pairs.end(), [](const Pair& a, const Pair& b) { return a.iou > b.iou; });
+    std::sort(pairs.begin(), pairs.end(),
+              [](const Pair& a, const Pair& b) { return a.iou > b.iou; });
     std::vector<bool> det_used(boxes.size(), false), trk_used(tracks_.size(), false);
     for (const auto& pr : pairs) {
         if (det_used[pr.det] || trk_used[pr.trk]) continue;
@@ -70,7 +71,8 @@ std::vector<PoseFrame> Tracker::update(std::int64_t ts_ms, std::span<const PoseF
     std::erase_if(tracks_, [&](const Track& t) { return ts_ms - t.last_seen_ms > max_missed_ms_; });
 
     const auto alive = [&](int id) {
-        return std::any_of(tracks_.begin(), tracks_.end(), [id](const Track& t) { return t.id == id; });
+        return std::any_of(tracks_.begin(), tracks_.end(),
+                           [id](const Track& t) { return t.id == id; });
     };
     if (!primary_ || !alive(*primary_)) {
         primary_.reset();

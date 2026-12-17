@@ -15,11 +15,10 @@ State BehaviorFsm::candidate(const Scores& s) const {
         asleep = s.eyes_closed >= pick(State::Asleep, c.eyes_closed_enter, c.eyes_closed_exit) &&
                  s.motion <= pick(State::Asleep, c.asleep_motion_enter, c.asleep_motion_exit);
     } else {
-        asleep =
-            s.motion <= pick(State::Asleep, c.asleep_hidden_eyes_motion_enter,
-                             c.asleep_motion_exit) &&
-            s.slump >= pick(State::Asleep, c.slump_enter, c.slump_exit) &&
-            s.head_down >= pick(State::Asleep, c.head_down_enter, c.head_down_exit);
+        asleep = s.motion <=
+                     pick(State::Asleep, c.asleep_hidden_eyes_motion_enter, c.asleep_motion_exit) &&
+                 s.slump >= pick(State::Asleep, c.slump_enter, c.slump_exit) &&
+                 s.head_down >= pick(State::Asleep, c.head_down_enter, c.head_down_exit);
     }
     if (asleep) return State::Asleep;
 
@@ -45,13 +44,20 @@ State BehaviorFsm::candidate(const Scores& s) const {
 
 std::int64_t BehaviorFsm::dwell_ms(State s) const {
     switch (s) {
-        case State::Alert: return cfg_.alert_dwell_ms;
-        case State::Asleep: return cfg_.asleep_dwell_ms;
-        case State::Drowsy: return cfg_.drowsy_dwell_ms;
-        case State::Slumped: return cfg_.slumped_dwell_ms;
-        case State::Inactive: return cfg_.inactive_dwell_ms;
-        case State::Absent: return cfg_.absent_dwell_ms;
-        case State::Unknown: return 0;
+        case State::Alert:
+            return cfg_.alert_dwell_ms;
+        case State::Asleep:
+            return cfg_.asleep_dwell_ms;
+        case State::Drowsy:
+            return cfg_.drowsy_dwell_ms;
+        case State::Slumped:
+            return cfg_.slumped_dwell_ms;
+        case State::Inactive:
+            return cfg_.inactive_dwell_ms;
+        case State::Absent:
+            return cfg_.absent_dwell_ms;
+        case State::Unknown:
+            return 0;
     }
     return 0;
 }

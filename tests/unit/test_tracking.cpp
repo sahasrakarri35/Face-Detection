@@ -49,8 +49,8 @@ TEST(PoseSmoother, LowConfidencePointsPassThrough) {
     PoseFrame b = synth::shifted(synth::upright(33), 50.0f, 0.0f);
     b.kp[0].score = 0.1f;
     PoseFrame out = s.smooth(b);
-    EXPECT_FLOAT_EQ(out.kp[0].x, b.kp[0].x);    // passed through
-    EXPECT_LT(out.kp[5].x, b.kp[5].x);          // smoothed: lags behind the jump
+    EXPECT_FLOAT_EQ(out.kp[0].x, b.kp[0].x);  // passed through
+    EXPECT_LT(out.kp[5].x, b.kp[5].x);        // smoothed: lags behind the jump
     EXPECT_EQ(out.ts_ms, 33);
     s.reset();
     out = s.smooth(b);

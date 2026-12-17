@@ -30,7 +30,9 @@ struct Harness {
             has_prev = true;
         }
     }
-    void calibrate() { run(0, 1000, [](std::int64_t t) { return synth::upright(t); }); }
+    void calibrate() {
+        run(0, 1000, [](std::int64_t t) { return synth::upright(t); });
+    }
 };
 
 // Small sway so the person is not perfectly still.
@@ -159,9 +161,9 @@ TEST(ScoreEngine, MetricsExplainTheScores) {
     Harness h;
     h.calibrate();
     h.run(1100, 2000, swaying);
-    for (const char* key : {"ear", "eye_closure", "perclos", "mar", "motion", "hand_motion",
-                            "slump", "head_down", "head_down_delta", "neck_drop",
-                            "trunk_delta_deg", "shoulder_roll_deg", "hand_to_chin"}) {
+    for (const char* key :
+         {"ear", "eye_closure", "perclos", "mar", "motion", "hand_motion", "slump", "head_down",
+          "head_down_delta", "neck_drop", "trunk_delta_deg", "shoulder_roll_deg", "hand_to_chin"}) {
         EXPECT_EQ(h.last.metrics.count(key), 1u) << key;
     }
 }

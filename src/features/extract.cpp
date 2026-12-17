@@ -59,8 +59,8 @@ Features extract_features(const PoseFrame& p, const PoseFrame* prev, float min_s
     f.head_down =
         head_down_ratio(k[wb::kNose], k[wb::kLeftEar], k[wb::kRightEar], ls, rs, min_score);
     f.neck = neck_ratio(k[wb::kLeftEar], k[wb::kRightEar], ls, rs, min_score);
-    f.hand_face = hand_to_point_ratio(k[wb::kChin], k[wb::kLeftWrist], k[wb::kRightWrist], ls, rs,
-                                      min_score);
+    f.hand_face =
+        hand_to_point_ratio(k[wb::kChin], k[wb::kLeftWrist], k[wb::kRightWrist], ls, rs, min_score);
     f.upper_body_visible = geom::all_usable({&k[wb::kNose], &ls, &rs}, min_score);
 
     if (prev != nullptr) {

@@ -11,7 +11,8 @@ using bcv::Keypoint;
 
 namespace {
 constexpr float kMin = 0.3f;
-const Keypoint kLS{120, 100, 1}, kRS{80, 100, 1};  // shoulders 40 px apart (image left = right side)
+const Keypoint kLS{120, 100, 1},
+    kRS{80, 100, 1};  // shoulders 40 px apart (image left = right side)
 const Keypoint kLH{115, 200, 1}, kRH{85, 200, 1};
 const Keypoint kLE{110, 60, 1}, kRE{90, 60, 1};
 }  // namespace

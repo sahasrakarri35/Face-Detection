@@ -47,8 +47,8 @@ std::optional<float> neck_ratio(const Keypoint& le, const Keypoint& re, const Ke
 }
 
 std::optional<float> hand_to_point_ratio(const Keypoint& target, const Keypoint& lw,
-                                         const Keypoint& rw, const Keypoint& ls,
-                                         const Keypoint& rs, float min_score) {
+                                         const Keypoint& rw, const Keypoint& ls, const Keypoint& rs,
+                                         float min_score) {
     if (!all_usable({&target, &ls, &rs}, min_score)) return std::nullopt;
     const float sw = dist(ls, rs);
     if (sw < geom::kEps) return std::nullopt;

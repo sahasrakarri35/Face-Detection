@@ -13,7 +13,7 @@ namespace bcv {
 
 namespace {
 
-constexpr State kAllStates[] = {State::Unknown, State::Absent,  State::Alert, State::Inactive,
+constexpr State kAllStates[] = {State::Unknown, State::Absent, State::Alert, State::Inactive,
                                 State::Slumped, State::Drowsy, State::Asleep};
 
 enum class Range { Any, NonNegative, Unit, Positive };
@@ -44,7 +44,8 @@ V scalar_as(const YAML::Node& n, const std::string& key, const char* type_name) 
 void check_range(double v, Range r, const std::string& key) {
     if (!std::isfinite(v)) fail(key, "must be a finite number");
     switch (r) {
-        case Range::Any: break;
+        case Range::Any:
+            break;
         case Range::NonNegative:
             if (v < 0) fail(key, "must be >= 0");
             break;
@@ -138,8 +139,8 @@ AppConfig parse_config(const std::string& yaml_text) {
     if (!root || root.IsNull()) return c;
     if (!root.IsMap()) throw ConfigError("config: top level must be a mapping");
 
-    static const char* kSections[] = {"engine", "calibration", "fsm", "smoothing", "tracker",
-                                      "labels"};
+    static const char* kSections[] = {"engine",    "calibration", "fsm",
+                                      "smoothing", "tracker",     "labels"};
     for (const auto& kv : root) {
         const std::string name = kv.first.as<std::string>();
         bool known = false;
@@ -176,36 +177,36 @@ AppConfig parse_config(const std::string& yaml_text) {
                      {"min_samples", &C::min_samples, Range::Positive}});
 
     using F = FsmConfig;
-    read_section<F>(root, "fsm", c.fsm,
-                    {{"alert_dwell_ms", &F::alert_dwell_ms},
-                     {"asleep_dwell_ms", &F::asleep_dwell_ms},
-                     {"drowsy_dwell_ms", &F::drowsy_dwell_ms},
-                     {"slumped_dwell_ms", &F::slumped_dwell_ms},
-                     {"inactive_dwell_ms", &F::inactive_dwell_ms},
-                     {"absent_dwell_ms", &F::absent_dwell_ms},
-                     {"max_gap_ms", &F::max_gap_ms, Range::Positive},
-                     {"candidate_grace_ms", &F::candidate_grace_ms},
-                     {"eyes_closed_enter", &F::eyes_closed_enter, Range::Unit},
-                     {"eyes_closed_exit", &F::eyes_closed_exit, Range::Unit},
-                     {"asleep_motion_enter", &F::asleep_motion_enter, Range::Unit},
-                     {"asleep_motion_exit", &F::asleep_motion_exit, Range::Unit},
-                     {"asleep_hidden_eyes_motion_enter", &F::asleep_hidden_eyes_motion_enter,
-                      Range::Unit},
-                     {"drowsy_min_signals", &F::drowsy_min_signals, Range::Positive},
-                     {"perclos_enter", &F::perclos_enter, Range::Unit},
-                     {"perclos_exit", &F::perclos_exit, Range::Unit},
-                     {"yawns_per_10min_enter", &F::yawns_per_10min_enter},
-                     {"nods_per_min_enter", &F::nods_per_min_enter},
-                     {"long_blinks_per_min_enter", &F::long_blinks_per_min_enter},
-                     {"microsleeps_per_min_enter", &F::microsleeps_per_min_enter},
-                     {"slump_enter", &F::slump_enter, Range::Unit},
-                     {"slump_exit", &F::slump_exit},
-                     {"head_down_enter", &F::head_down_enter, Range::Unit},
-                     {"head_down_exit", &F::head_down_exit, Range::Unit},
-                     {"inactive_motion_enter", &F::inactive_motion_enter, Range::Unit},
-                     {"inactive_motion_exit", &F::inactive_motion_exit, Range::Unit},
-                     {"inactive_hand_enter", &F::inactive_hand_enter, Range::Unit},
-                     {"inactive_hand_exit", &F::inactive_hand_exit, Range::Unit}});
+    read_section<F>(
+        root, "fsm", c.fsm,
+        {{"alert_dwell_ms", &F::alert_dwell_ms},
+         {"asleep_dwell_ms", &F::asleep_dwell_ms},
+         {"drowsy_dwell_ms", &F::drowsy_dwell_ms},
+         {"slumped_dwell_ms", &F::slumped_dwell_ms},
+         {"inactive_dwell_ms", &F::inactive_dwell_ms},
+         {"absent_dwell_ms", &F::absent_dwell_ms},
+         {"max_gap_ms", &F::max_gap_ms, Range::Positive},
+         {"candidate_grace_ms", &F::candidate_grace_ms},
+         {"eyes_closed_enter", &F::eyes_closed_enter, Range::Unit},
+         {"eyes_closed_exit", &F::eyes_closed_exit, Range::Unit},
+         {"asleep_motion_enter", &F::asleep_motion_enter, Range::Unit},
+         {"asleep_motion_exit", &F::asleep_motion_exit, Range::Unit},
+         {"asleep_hidden_eyes_motion_enter", &F::asleep_hidden_eyes_motion_enter, Range::Unit},
+         {"drowsy_min_signals", &F::drowsy_min_signals, Range::Positive},
+         {"perclos_enter", &F::perclos_enter, Range::Unit},
+         {"perclos_exit", &F::perclos_exit, Range::Unit},
+         {"yawns_per_10min_enter", &F::yawns_per_10min_enter},
+         {"nods_per_min_enter", &F::nods_per_min_enter},
+         {"long_blinks_per_min_enter", &F::long_blinks_per_min_enter},
+         {"microsleeps_per_min_enter", &F::microsleeps_per_min_enter},
+         {"slump_enter", &F::slump_enter, Range::Unit},
+         {"slump_exit", &F::slump_exit},
+         {"head_down_enter", &F::head_down_enter, Range::Unit},
+         {"head_down_exit", &F::head_down_exit, Range::Unit},
+         {"inactive_motion_enter", &F::inactive_motion_enter, Range::Unit},
+         {"inactive_motion_exit", &F::inactive_motion_exit, Range::Unit},
+         {"inactive_hand_enter", &F::inactive_hand_enter, Range::Unit},
+         {"inactive_hand_exit", &F::inactive_hand_exit, Range::Unit}});
 
     using S = SmoothingConfig;
     read_section<S>(root, "smoothing", c.smoothing,

@@ -36,8 +36,8 @@ TEST(TimeWindow, IrregularFrameRateIsTimeWeighted) {
 
 TEST(TimeWindow, GapIsCappedSoStaleValuesDoNotDominate) {
     TimeWindow w{100000, 200};
-    w.push(0, 1.0f);      // 5 s stall: counts only 200 ms
-    w.push(5000, 0.0f);   // 100 ms
+    w.push(0, 1.0f);     // 5 s stall: counts only 200 ms
+    w.push(5000, 0.0f);  // 100 ms
     w.push(5100, 0.0f);
     EXPECT_NEAR(*w.mean(), 200.0f / 300.0f, 1e-5f);
 }
@@ -102,7 +102,8 @@ TEST(EventCounter, CountsInsideTrailingWindow) {
     c.add(30000);
     c.add(59999);
     EXPECT_EQ(c.count(60000), 2);  // event at 0 is at now - span: outside (now - span, now]
-    EXPECT_EQ(c.count(100000), 0);
+    EXPECT_EQ(c.count(119999), 1);  // 59999 is still inside (59999, 119999]
+    EXPECT_EQ(c.count(120000), 0);
 }
 
 TEST(EventCounter, RateScalesToRequestedPeriod) {
