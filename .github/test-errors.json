@@ -1,0 +1,16 @@
+{
+  "problemMatcher": [
+    {
+      "owner": "ctest-failed",
+      "pattern": [
+        { "regexp": "^\\s*\\d+ - (\\S+) \\((Failed|Timeout|SEGFAULT|Exception|Not Run|Subprocess aborted)[^)]*\\)\\s*$", "message": 1, "code": 2 }
+      ]
+    },
+    {
+      "owner": "gtest-failure",
+      "pattern": [
+        { "regexp": "^(?:\\d+: )?(.*?)(?:\\((\\d+)\\)|:(\\d+)): (?:error|Failure)(?:: )?(.*)$", "file": 1, "line": 2, "message": 4 }
+      ]
+    }
+  ]
+}
