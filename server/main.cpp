@@ -14,7 +14,7 @@ int main(int argc, char** argv) {
   const std::string sface = opts.models + "/face_recognition_sface_2021dec.onnx";
   for (const auto& path : {yunet, sface}) {
     if (!std::filesystem::exists(path)) {
-      std::fprintf(stderr, "missing model %s - run: python scripts/download_models.py\n",
+      std::fprintf(stderr, "missing model %s - run: python3 scripts/download_models.py\n",
                    path.c_str());
       return 1;
     }

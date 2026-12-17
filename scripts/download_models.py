@@ -4,7 +4,7 @@
 Each file is checked against the SHA-256 published in opencv_zoo's Git LFS
 pointers. Files already present with the right hash are left alone.
 
-Usage: python scripts/download_models.py [target_dir]
+Usage: python3 scripts/download_models.py [target_dir]
 """
 import hashlib
 import sys

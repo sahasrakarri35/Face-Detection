@@ -24,15 +24,20 @@ jobs:
     env:
       VCPKG_ROOT: ${{ github.workspace }}/vcpkg
       VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/vcpkg-cache
+      # Build the tools vcpkg runs on the host in Release only too.
+      VCPKG_DEFAULT_HOST_TRIPLET: ${{ matrix.triplet }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Install build tools (Linux)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y ninja-build pkg-config nasm
+        run: sudo apt-get update && sudo apt-get install -y pkg-config nasm
 
+      # restore + save (instead of actions/cache) so the 20-40 minute vcpkg
+      # build is kept even when a later step, such as a test, fails.
       - name: Restore vcpkg binary cache
-        uses: actions/cache@v4
+        id: vcpkg-cache
+        uses: actions/cache/restore@v4
         with:
           path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
           key: vcpkg-${{ matrix.triplet }}-${{ env.VCPKG_COMMIT }}-${{ hashFiles('vcpkg.json') }}
@@ -60,6 +65,13 @@ jobs:
 
       - name: Build
         run: cmake --build --preset default --parallel
+
+      - name: Save vcpkg binary cache
+        if: always() && steps.vcpkg-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
+          key: vcpkg-${{ matrix.triplet }}-${{ env.VCPKG_COMMIT }}-${{ hashFiles('vcpkg.json') }}
 
       - name: Test
         run: ctest --preset default --output-on-failure --no-tests=error

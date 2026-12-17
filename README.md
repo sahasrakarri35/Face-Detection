@@ -6,8 +6,9 @@ Live face recognition in the browser, powered by a C++17 server: point your
 webcam at someone you've added and a green box with their name follows their
 face; anyone else gets an amber **Unknown** box.
 
-<!-- Demo: record a short GIF of the page and save it as docs/demo.gif -->
+<!-- Demo GIF: record the page, save it as docs/demo.gif, then uncomment the next line.
 ![Demo](docs/demo.gif)
+-->
 
 - **C++ does the work.** OpenCV's YuNet finds faces, SFace turns each face into a
   128-number embedding, and a cosine match against SQLite names it.
@@ -71,7 +72,8 @@ Using your system's own libraries is also possible (`--preset system`, which loo
 ### Build, test, run
 
 ```bash
-python scripts/download_models.py      # fetches YuNet + SFace into models/ (SHA-256 checked)
+python3 scripts/download_models.py     # fetches YuNet + SFace into models/ (SHA-256 checked)
+                                       # on Windows: python scripts/download_models.py
 cmake --preset default
 cmake --build --preset default
 ctest --preset default                 # 77 tests
