@@ -1,18 +1,18 @@
 :root {
-  --bg: #0f172a;
-  --panel: #1e293b;
-  --text: #e2e8f0;
-  --muted: #94a3b8;
+  --bg: #ffffff;
+  --panel: #ffffff;
+  --text: #1f2937;
+  --muted: #64748b;
   --known: #22c55e;
   --unknown: #f59e0b;
-  --error: #f87171;
+  --error: #dc2626;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 * { box-sizing: border-box; }
 
 body { margin: 0; background: #f8c8dc; color: var(--text); }
-header { color: #1e293b; }
+header { color: #1f2937; }
 
 header {
   display: flex;
@@ -33,8 +33,8 @@ h2 { font-size: 1.1rem; margin: 0 0 12px; }
   background: var(--panel);
   margin-right: 8px;
 }
-.pill.ok { color: var(--known); }
-.pill.bad { color: var(--unknown); }
+.pill.ok { color: #15803d; }  /* darker than the box green, readable on white */
+.pill.bad { color: #b45309; }
 
 main {
   display: flex;
@@ -71,6 +71,7 @@ main {
   background: var(--panel);
   border-radius: 8px;
   padding: 16px;
+  box-shadow: 0 1px 3px rgba(157, 23, 77, 0.12);
 }
 
 #people { list-style: none; margin: 0 0 12px; padding: 0; }
@@ -79,22 +80,22 @@ main {
   justify-content: space-between;
   align-items: center;
   padding: 6px 0;
-  border-bottom: 1px solid #334155;
+  border-bottom: 1px solid #f3d9e4;
 }
 #people .samples { color: var(--muted); font-size: 0.85rem; margin-left: 6px; }
 
 button {
-  background: #334155;
+  background: #fbe7ef;
   color: var(--text);
   border: 0;
   border-radius: 6px;
   padding: 6px 12px;
   cursor: pointer;
 }
-button:hover { background: #475569; }
+button:hover { background: #f6d3e1; }
 button:disabled { opacity: 0.5; cursor: default; }
 button.danger { background: transparent; color: var(--error); }
-#save { background: #2563eb; margin-top: 8px; }
+#save { background: #db2777; color: #fff; margin-top: 8px; }
 
 summary { cursor: pointer; margin: 8px 0; }
 
@@ -103,7 +104,7 @@ input[type="text"], #name {
   width: 100%;
   padding: 6px 8px;
   border-radius: 6px;
-  border: 1px solid #475569;
+  border: 1px solid #ecc5d6;
   background: var(--bg);
   color: var(--text);
 }
