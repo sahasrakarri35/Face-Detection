@@ -1,0 +1,82 @@
+# Behavior CV defaults. Every threshold lives here; values are starting points and should be
+# tuned on held-out recordings. Posture thresholds are relative to the per-person baseline
+# measured during calibration (sit normally and face the camera for the first 30 s).
+
+engine:
+  min_keypoint_score: 0.3
+  max_gap_ms: 1000
+  short_window_ms: 10000      # motion, slump and head-down windows
+  perclos_window_ms: 60000
+  default_open_ear: 0.28      # used if the eyes could not be measured during calibration
+  closed_ear: 0.05
+  closed_fraction: 0.8        # PERCLOS P80: eyes at least 80% closed
+  long_blink_ms: 400
+  microsleep_ms: 1500
+  yawn_mar: 0.6
+  yawn_min_ms: 2000
+  nod_amplitude: 0.25         # shoulder widths
+  nod_drop_ms: 600
+  nod_recover_ms: 3000
+  motion_ref: 0.3             # torso lengths / s that count as fully active
+  hand_motion_ref: 0.5
+  slump_trunk_deg: 20.0       # trunk angle increase for slump score 1
+  slump_neck_drop: 0.15       # 15% shorter ear-to-shoulder distance for slump score 1
+  head_down_delta: 0.25       # nose drop below baseline, in shoulder widths
+
+calibration:
+  duration_ms: 30000
+  max_gap_ms: 1000
+  min_samples: 10
+
+fsm:
+  alert_dwell_ms: 2000
+  asleep_dwell_ms: 5000
+  drowsy_dwell_ms: 10000
+  slumped_dwell_ms: 30000
+  inactive_dwell_ms: 120000
+  absent_dwell_ms: 30000
+  max_gap_ms: 2000
+  candidate_grace_ms: 1000
+  eyes_closed_enter: 0.8
+  eyes_closed_exit: 0.5
+  asleep_motion_enter: 0.2
+  asleep_motion_exit: 0.35
+  asleep_hidden_eyes_motion_enter: 0.1
+  drowsy_min_signals: 2
+  perclos_enter: 0.15
+  perclos_exit: 0.10
+  yawns_per_10min_enter: 3
+  nods_per_min_enter: 2
+  long_blinks_per_min_enter: 6
+  microsleeps_per_min_enter: 1
+  slump_enter: 0.95
+  slump_exit: 0.7
+  head_down_enter: 0.5
+  head_down_exit: 0.3
+  inactive_motion_enter: 0.1
+  inactive_motion_exit: 0.2
+  inactive_hand_enter: 0.1
+  inactive_hand_exit: 0.2
+
+smoothing:
+  enabled: true
+  min_cutoff: 1.0
+  beta: 0.05
+  d_cutoff: 1.0
+
+tracker:
+  iou_threshold: 0.3
+  max_missed_ms: 1000
+  min_keypoint_score: 0.3
+
+# Display labels. Outputs are named for what is measured. Mapping "slumped" to "sulking" or
+# "inactive" to "lazy" describes mood or character, which the system does not measure; see the
+# README before using such labels about other people, especially at work or in school.
+labels:
+  unknown: unknown
+  absent: absent
+  alert: alert
+  inactive: inactive
+  slumped: slumped
+  drowsy: drowsy
+  asleep: asleep
