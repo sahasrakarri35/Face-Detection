@@ -100,3 +100,14 @@ TEST(Config, ShippedDefaultConfigLoads) {
     auto c = bcv::load_config(std::string(BCV_SOURCE_DIR) + "/config/default.yaml");
     EXPECT_EQ(c.fsm.asleep_dwell_ms, bcv::FsmConfig{}.asleep_dwell_ms);
 }
+
+TEST(Config, QualityAndPerceptionSections) {
+    auto c = bcv::parse_config(
+        "quality:\n  min_brightness: 30\n  min_sharpness: 5\nperception:\n  max_people: 1\n");
+    EXPECT_FLOAT_EQ(c.quality.min_brightness, 30.0f);
+    EXPECT_FLOAT_EQ(c.quality.min_sharpness, 5.0f);
+    EXPECT_EQ(c.perception.max_people, 1);
+    EXPECT_THROW(bcv::parse_config("quality:\n  max_brightness: 10\n"), ConfigError);
+    EXPECT_THROW(bcv::parse_config("perception:\n  max_people: 0\n"), ConfigError);
+    EXPECT_THROW(bcv::parse_config("perception:\n  detector_score: 2\n"), ConfigError);
+}

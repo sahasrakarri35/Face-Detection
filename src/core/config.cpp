@@ -108,6 +108,9 @@ void validate(const AppConfig& c) {
     check_hysteresis(f.inactive_motion_enter, f.inactive_motion_exit, false,
                      "inactive_motion_exit");
     check_hysteresis(f.inactive_hand_enter, f.inactive_hand_exit, false, "inactive_hand_exit");
+    if (c.quality.max_brightness <= c.quality.min_brightness) {
+        fail("quality.max_brightness", "must be greater than quality.min_brightness");
+    }
     if (c.engine.default_open_ear <= c.engine.closed_ear) {
         fail("engine.default_open_ear", "must be greater than engine.closed_ear");
     }
@@ -139,8 +142,8 @@ AppConfig parse_config(const std::string& yaml_text) {
     if (!root || root.IsNull()) return c;
     if (!root.IsMap()) throw ConfigError("config: top level must be a mapping");
 
-    static const char* kSections[] = {"engine",    "calibration", "fsm",
-                                      "smoothing", "tracker",     "labels"};
+    static const char* kSections[] = {"engine",  "calibration", "fsm",        "smoothing",
+                                      "tracker", "quality",     "perception", "labels"};
     for (const auto& kv : root) {
         const std::string name = kv.first.as<std::string>();
         bool known = false;
@@ -220,6 +223,20 @@ AppConfig parse_config(const std::string& yaml_text) {
                     {{"iou_threshold", &T::iou_threshold, Range::Unit},
                      {"max_missed_ms", &T::max_missed_ms},
                      {"min_keypoint_score", &T::min_keypoint_score, Range::Unit}});
+
+    using Q = QualityConfig;
+    read_section<Q>(root, "quality", c.quality,
+                    {{"min_brightness", &Q::min_brightness},
+                     {"max_brightness", &Q::max_brightness},
+                     {"min_sharpness", &Q::min_sharpness},
+                     {"max_frozen_ms", &Q::max_frozen_ms, Range::Positive}});
+
+    using P = PerceptionConfig;
+    read_section<P>(root, "perception", c.perception,
+                    {{"detector_score", &P::detector_score, Range::Unit},
+                     {"detector_nms_iou", &P::detector_nms_iou, Range::Unit},
+                     {"max_people", &P::max_people, Range::Positive},
+                     {"crop_padding", &P::crop_padding, Range::Positive}});
 
     if (const YAML::Node labels = root["labels"]; labels && !labels.IsNull()) {
         if (!labels.IsMap()) fail("labels", "expected a mapping");

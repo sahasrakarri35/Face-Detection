@@ -15,8 +15,11 @@ add_executable(bcv_tests
   unit/test_sinks.cpp
   unit/test_replay_io.cpp
   replay/test_scenarios.cpp
+  unit/test_perception.cpp
+  unit/test_latest_slot.cpp
 )
-target_link_libraries(bcv_tests PRIVATE bcv_core GTest::gtest_main GTest::gmock nlohmann_json::nlohmann_json)
+find_package(Threads REQUIRED)
+target_link_libraries(bcv_tests PRIVATE Threads::Threads bcv_core GTest::gtest_main GTest::gmock nlohmann_json::nlohmann_json)
 # Tests use partial designated initializers (FsmConfig{.asleep_dwell_ms = 1500}) on purpose.
 if(NOT MSVC)
   target_compile_options(bcv_tests PRIVATE -Wno-missing-field-initializers)

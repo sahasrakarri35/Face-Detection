@@ -44,6 +44,9 @@ add_library(bcv_core
   src/sinks/jsonl_sink.cpp
   src/replay/replay.cpp
   src/pipeline.cpp
+  src/perception/crop.cpp
+  src/perception/simcc.cpp
+  src/perception/detection.cpp
 )
 target_include_directories(bcv_core PUBLIC include)
 target_link_libraries(bcv_core

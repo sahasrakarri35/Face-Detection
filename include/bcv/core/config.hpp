@@ -24,12 +24,30 @@ struct TrackerConfig {
     float min_keypoint_score = 0.3f;
 };
 
+// Stage 2: frames failing these checks make the state Unknown instead of a guess.
+struct QualityConfig {
+    float min_brightness = 40.0f;   // mean gray level, 0..255
+    float max_brightness = 225.0f;
+    float min_sharpness = 15.0f;    // variance of the Laplacian
+    float max_frozen_ms = 2000.0f;  // identical frames for this long = camera stalled
+};
+
+// Stage 3: detector + pose model settings (paths come from the command line).
+struct PerceptionConfig {
+    float detector_score = 0.5f;
+    float detector_nms_iou = 0.45f;
+    int max_people = 2;
+    float crop_padding = 1.25f;
+};
+
 struct AppConfig {
     EngineConfig engine;
     CalibrationConfig calibration;
     FsmConfig fsm;
     SmoothingConfig smoothing;
     TrackerConfig tracker;
+    QualityConfig quality;
+    PerceptionConfig perception;
     // Display label per state. Defaults are the measured names; map "slumped" to "sulking" etc.
     // only where that wording is appropriate for the deployment.
     std::map<State, std::string> labels;

@@ -69,6 +69,18 @@ tracker:
   max_missed_ms: 1000
   min_keypoint_score: 0.3
 
+quality:
+  min_brightness: 40          # mean gray level 0..255; darker frames are Unknown
+  max_brightness: 225
+  min_sharpness: 15           # variance of the Laplacian; blurrier frames are Unknown
+  max_frozen_ms: 2000         # identical frames this long = camera stalled
+
+perception:
+  detector_score: 0.5
+  detector_nms_iou: 0.45
+  max_people: 2
+  crop_padding: 1.25
+
 # Display labels. Outputs are named for what is measured. Mapping "slumped" to "sulking" or
 # "inactive" to "lazy" describes mood or character, which the system does not measure; see the
 # README before using such labels about other people, especially at work or in school.
