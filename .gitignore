@@ -1,0 +1,13 @@
+build/
+out/
+.vs/
+.vscode/
+*.onnx
+*.onnx.data
+models/*
+!models/manifest.json
+*.mp4
+*.avi
+*.mov
+.env
+compile_commands.json
