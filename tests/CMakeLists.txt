@@ -28,6 +28,7 @@ gtest_discover_tests(model_tests DISCOVERY_TIMEOUT 60)
 add_executable(integration_tests
   integration/api_test.cpp
   integration/options_test.cpp
+  e2e/ws_test.cpp
 )
 target_link_libraries(integration_tests PRIVATE face_server_lib ixwebsocket::ixwebsocket
   GTest::gtest GTest::gtest_main)

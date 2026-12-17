@@ -89,6 +89,17 @@ crow::response add_person(facecore::FaceEngine& engine, const crow::request& req
   }
 }
 
+// One binary message = 4-byte little-endian frame_id + JPEG. Always answers
+// with JSON; a bad frame gets an error reply and the connection stays open.
+std::string recognize_frame(facecore::FaceEngine& engine, const std::string& message) {
+  uint32_t frame_id = 0;
+  std::vector<uchar> jpeg;
+  if (!facecore::parse_frame(message, frame_id, jpeg)) return facecore::bad_frame_json(frame_id);
+  cv::Mat frame = cv::imdecode(jpeg, cv::IMREAD_COLOR);
+  if (frame.empty()) return facecore::bad_frame_json(frame_id);
+  return facecore::results_json(frame_id, engine.recognize(frame));
+}
+
 crow::response serve_file(const std::string& web_dir, const std::string& path) {
   if (path.find("..") != std::string::npos) return crow::response(404);
   const std::string full = web_dir + "/" + path;
@@ -134,6 +145,13 @@ void register_routes(App& app, facecore::FaceEngine& engine, const std::string& 
       .methods(crow::HTTPMethod::DELETE)([&engine](int64_t id) {
         if (!engine.remove(id)) return error_response(404, "not found");
         return crow::response(204);
+      });
+
+  CROW_WEBSOCKET_ROUTE(app, "/ws/recognize")
+      .onmessage([&engine](crow::websocket::connection& conn, const std::string& data,
+                           bool is_binary) {
+        if (!is_binary) return;  // text messages are not part of the protocol
+        conn.send_text(recognize_frame(engine, data));
       });
 
   CROW_ROUTE(app, "/")([web_dir] { return serve_file(web_dir, "index.html"); });
