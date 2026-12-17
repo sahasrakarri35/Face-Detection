@@ -62,8 +62,9 @@ sequenceDiagram
 ```
 
 The page keeps at most one frame in flight, so a slow machine lowers the
-frame rate instead of building a queue. If no reply arrives in 2 s the page
-sends a fresh frame; late replies are ignored by `frame_id`. A frame that
+frame rate instead of building a queue. If no reply arrives in 5 s the page
+reconnects rather than sending more frames on top of a stuck one, so a
+server that falls behind is never handed a growing backlog. A frame that
 cannot be decoded gets `{"frame_id":n,"error":"bad_frame"}` and the
 connection stays open.
 

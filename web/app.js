@@ -6,7 +6,11 @@
 const WIDTH = 640;
 const HEIGHT = 480;
 const JPEG_QUALITY = 0.7;
-const REPLY_TIMEOUT_MS = 2000;
+// If the server hasn't answered a frame in this long, it is overloaded or the
+// link is stuck: reconnect (dropping whatever the old socket had queued)
+// instead of sending more frames on top.
+const REPLY_TIMEOUT_MS = 5000;
+const MAX_NAME_CHARS = 64;
 const RECONNECT_DELAYS_MS = [500, 1000, 2000, 4000];
 const MAX_SNAPSHOTS = 5;
 const KNOWN_COLOR = "#22c55e";
@@ -156,7 +160,7 @@ async function sendFrame() {
 
 function onReplyTimeout() {
   pending = null;
-  sendFrame();
+  if (socket) socket.close();  // onclose clears the overlay and reconnects
 }
 
 function countRoundTrip() {
@@ -275,6 +279,9 @@ document.getElementById("add-form").onsubmit = async (event) => {
   showAddError("");
   const name = document.getElementById("name").value.trim();
   if (!name) return showAddError("Enter a name.");
+  if ([...name].length > MAX_NAME_CHARS) {
+    return showAddError("Name is too long. Please shorten it to 64 characters or fewer.");
+  }
   if (photos.length < 3 || photos.length > 10) return showAddError("Add 3 to 10 photos.");
 
   const form = new FormData();
