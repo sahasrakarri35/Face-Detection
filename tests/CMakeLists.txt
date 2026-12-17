@@ -12,3 +12,12 @@ add_executable(unit_tests
 target_link_libraries(unit_tests PRIVATE facecore GTest::gtest GTest::gtest_main)
 target_compile_definitions(unit_tests PRIVATE ${FACECORE_TEST_DEFS})
 gtest_discover_tests(unit_tests)
+
+# Tests that need the ONNX models (skipped when absent unless FACECORE_REQUIRE_MODELS=1).
+add_executable(model_tests
+  models/detector_test.cpp
+  models/embedder_test.cpp
+)
+target_link_libraries(model_tests PRIVATE facecore GTest::gtest GTest::gtest_main)
+target_compile_definitions(model_tests PRIVATE ${FACECORE_TEST_DEFS})
+gtest_discover_tests(model_tests DISCOVERY_TIMEOUT 60)
