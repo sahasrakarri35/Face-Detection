@@ -66,6 +66,18 @@ jobs:
       - name: Build
         run: cmake --build --preset default --parallel
 
+      - name: Show vcpkg and CMake errors
+        if: failure()
+        shell: bash
+        run: |
+          find "$VCPKG_ROOT/buildtrees" -name '*-err.log' -size +0 2>/dev/null | head -20 | while read -r f; do
+            echo "::group::$f"; tail -80 "$f"; echo "::endgroup::"
+          done
+          for f in build/vcpkg-manifest-install.log build/CMakeFiles/CMakeConfigureLog.yaml; do
+            [ -f "$f" ] && { echo "::group::$f"; tail -120 "$f"; echo "::endgroup::"; }
+          done
+          true
+
       - name: Save vcpkg binary cache
         if: always() && steps.vcpkg-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
