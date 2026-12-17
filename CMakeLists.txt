@@ -7,7 +7,6 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(BCV_BUILD_TESTS "Build unit and replay tests" ON)
-option(BCV_BUILD_LIVE "Build the OpenCV + ONNX Runtime live webcam app" OFF)
 option(BCV_SANITIZE "Build with ASan + UBSan (GCC/Clang)" OFF)
 option(BCV_COVERAGE "Build with coverage instrumentation (GCC/Clang)" OFF)
 
@@ -31,15 +30,28 @@ endif()
 
 add_library(bcv_core
   src/core/types.cpp
+  src/core/config.cpp
+  src/features/face.cpp
+  src/features/body.cpp
+  src/features/extract.cpp
+  src/temporal/time_window.cpp
+  src/temporal/calibration.cpp
+  src/temporal/event_detectors.cpp
+  src/fusion/fsm.cpp
+  src/fusion/score_engine.cpp
+  src/tracking/one_euro.cpp
+  src/tracking/tracker.cpp
+  src/sinks/jsonl_sink.cpp
+  src/replay/replay.cpp
+  src/pipeline.cpp
 )
 target_include_directories(bcv_core PUBLIC include)
 target_link_libraries(bcv_core
   PUBLIC bcv_warnings
   PRIVATE yaml-cpp::yaml-cpp nlohmann_json::nlohmann_json)
 
-if(BCV_BUILD_LIVE)
-  add_subdirectory(apps/bcv_live)
-endif()
+add_executable(bcv_replay apps/bcv_replay/main.cpp)
+target_link_libraries(bcv_replay PRIVATE bcv_core)
 
 if(BCV_BUILD_TESTS)
   enable_testing()
