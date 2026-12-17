@@ -126,3 +126,15 @@ TEST(Detector, NoFalseFacesInEmptyFrames) {
   EXPECT_TRUE(d.detect(testpaths::load_fixture("noface.jpg")).empty());
   EXPECT_TRUE(d.detect(testpaths::webcam_frame(testpaths::load_fixture("noface.jpg"), 170, 0.08)).empty());
 }
+
+// Images too thin to hold a face (a 1-pixel strip) give no faces, not a crash.
+TEST(Detector, ThinImagesGiveNoFaces) {
+  REQUIRE_MODELS();
+  Detector d(testpaths::yunet_path());
+  for (const cv::Size& s : {cv::Size(1, 2000), cv::Size(2000, 1), cv::Size(1, 1), cv::Size(3, 900)}) {
+    cv::Mat img(s, CV_8UC3, cv::Scalar(90, 120, 200));
+    std::vector<facecore::DetectedFace> faces;
+    EXPECT_NO_THROW(faces = d.detect(img)) << s;
+    EXPECT_TRUE(faces.empty()) << s;
+  }
+}

@@ -155,3 +155,18 @@ TEST_F(Api, OversizedUploadIs413) {
                           fixture_upload("a_1.jpg"), fixture_upload("a_2.jpg")};
   EXPECT_EQ(post_person("A", big).status, 413);
 }
+
+TEST_F(Api, LongNameAsksToShorten) {
+  auto r = post_person(std::string(65, 'a'), a_images());
+  EXPECT_EQ(r.status, 400);
+  EXPECT_EQ(r.json()["error"], "Name is too long. Please shorten it to 64 characters or fewer.");
+}
+
+TEST_F(Api, ThinImageIs400WithIndex) {
+  std::vector<uchar> thin;
+  cv::imencode(".jpg", cv::Mat(2000, 1, CV_8UC3, cv::Scalar(90, 120, 200)), thin);
+  auto r = post_person("A", {{"thin.jpg", std::string(thin.begin(), thin.end())},
+                             fixture_upload("a_1.jpg"), fixture_upload("a_2.jpg")});
+  EXPECT_EQ(r.status, 400) << r.body;
+  EXPECT_EQ(r.json()["image_index"], 0);
+}

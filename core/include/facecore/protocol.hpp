@@ -22,4 +22,11 @@ nlohmann::json person_json(const Person& p);
 // Trimmed name, or nullopt if empty after trimming or longer than 64 bytes.
 std::optional<std::string> clean_name(const std::string& raw);
 
+// Longest name allowed, in characters (Unicode code points), after trimming.
+constexpr size_t kMaxNameChars = 64;
+
+// True when the trimmed name has more than kMaxNameChars characters, so the
+// caller can ask the user to shorten it rather than say a name is missing.
+bool name_too_long(const std::string& raw);
+
 }  // namespace facecore

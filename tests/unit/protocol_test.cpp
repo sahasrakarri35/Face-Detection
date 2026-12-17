@@ -85,3 +85,16 @@ TEST(Protocol, CleanNameRejectsInvalidUtf8) {
   EXPECT_FALSE(facecore::clean_name("\xC0\xAF"));        // overlong encoding
   EXPECT_EQ(facecore::clean_name("Zo\xC3\xAB \xF0\x9F\x99\x82"), "Zo\xC3\xAB \xF0\x9F\x99\x82");
 }
+
+TEST(Protocol, NameLimitCountsCharactersNotBytes) {
+  std::string e64, e65;  // "ë" is 2 bytes in UTF-8
+  for (int i = 0; i < 64; ++i) e64 += "\xC3\xAB";
+  e65 = e64 + "\xC3\xAB";
+  EXPECT_EQ(facecore::clean_name(e64), e64);
+  EXPECT_FALSE(facecore::name_too_long(e64));
+  EXPECT_FALSE(facecore::clean_name(e65));
+  EXPECT_TRUE(facecore::name_too_long(e65));
+  EXPECT_TRUE(facecore::name_too_long(std::string(65, 'a')));
+  EXPECT_FALSE(facecore::name_too_long("  " + std::string(64, 'a') + "  "));
+  EXPECT_FALSE(facecore::name_too_long("   "));
+}

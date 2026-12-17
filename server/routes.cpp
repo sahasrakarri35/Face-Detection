@@ -85,6 +85,9 @@ crow::response add_person(facecore::FaceEngine& engine, const crow::request& req
                                     cv::IMREAD_COLOR));  // applies EXIF rotation
     }
   }
+  if (facecore::name_too_long(raw_name)) {
+    return error_response(400, "Name is too long. Please shorten it to 64 characters or fewer.");
+  }
   auto name = facecore::clean_name(raw_name);
   if (!name) return error_response(400, "name required");
 

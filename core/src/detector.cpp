@@ -18,6 +18,9 @@ constexpr int kScoreColumn = 14;
 // YuNet misses faces much larger than ~300 px, e.g. someone close to the
 // camera, so detection runs on a copy whose longest side is at most this.
 constexpr int kMaxDetectSide = 640;
+// Nothing narrower than this can hold a face, and YuNet/resize can fail on
+// 1-pixel strips, so such images simply have no faces.
+constexpr int kMinSide = 10;
 }  // namespace
 
 cv::Rect clamp_box(const cv::Rect& r, const cv::Size& img) {
@@ -29,12 +32,15 @@ Detector::Detector(const std::string& onnx_path)
                                       kNmsThreshold)) {}
 
 std::vector<DetectedFace> Detector::detect(const cv::Mat& bgr) {
-  if (bgr.empty()) return {};
+  if (bgr.empty() || std::min(bgr.cols, bgr.rows) < kMinSide) return {};
 
   const double scale =
       std::min(1.0, double(kMaxDetectSide) / std::max(bgr.cols, bgr.rows));
   cv::Mat input = bgr;
-  if (scale < 1.0) cv::resize(bgr, input, cv::Size(), scale, scale, cv::INTER_AREA);
+  if (scale < 1.0) {
+    const cv::Size size(std::max(1, cvRound(bgr.cols * scale)), std::max(1, cvRound(bgr.rows * scale)));
+    cv::resize(bgr, input, size, 0, 0, cv::INTER_AREA);
+  }
 
   net_->setInputSize(input.size());
   cv::Mat rows;

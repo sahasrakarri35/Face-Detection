@@ -1,13 +1,12 @@
-#include <cstdint>
 #include "facecore/protocol.hpp"
 
+#include <cstdint>
 #include <cctype>
 
 namespace facecore {
 
 namespace {
 constexpr size_t kHeaderBytes = 4;
-constexpr size_t kMaxNameBytes = 64;
 }  // namespace
 
 bool parse_frame(const std::string& msg, uint32_t& frame_id, std::vector<uchar>& jpeg) {
@@ -71,14 +70,28 @@ bool valid_utf8(const std::string& s) {
 }
 }  // namespace
 
-std::optional<std::string> clean_name(const std::string& raw) {
+namespace {
+std::string trimmed(const std::string& raw) {
   auto is_space = [](char c) { return std::isspace(static_cast<unsigned char>(c)) != 0; };
   size_t start = 0, end = raw.size();
   while (start < end && is_space(raw[start])) ++start;
   while (end > start && is_space(raw[end - 1])) --end;
-  if (start == end || end - start > kMaxNameBytes) return std::nullopt;
-  std::string name = raw.substr(start, end - start);
-  if (!valid_utf8(name)) return std::nullopt;
+  return raw.substr(start, end - start);
+}
+
+// Characters = UTF-8 lead bytes (every byte that isn't a 10xxxxxx continuation).
+size_t char_count(const std::string& s) {
+  size_t n = 0;
+  for (unsigned char c : s) n += (c & 0xC0) != 0x80;
+  return n;
+}
+}  // namespace
+
+bool name_too_long(const std::string& raw) { return char_count(trimmed(raw)) > kMaxNameChars; }
+
+std::optional<std::string> clean_name(const std::string& raw) {
+  std::string name = trimmed(raw);
+  if (name.empty() || !valid_utf8(name) || char_count(name) > kMaxNameChars) return std::nullopt;
   return name;
 }
 
