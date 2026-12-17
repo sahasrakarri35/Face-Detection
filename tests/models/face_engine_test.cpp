@@ -132,3 +132,18 @@ TEST(FaceEngineRestart, LoadsExistingPeople) {
   EXPECT_EQ(r[0].name, "A");
   std::filesystem::remove_all(dir);
 }
+
+TEST_F(EngineFixture, RecognizesInDimLightAndAtTheEdge) {
+  engine->enroll("A", imgs({"a_1.jpg", "a_2.jpg", "a_3.jpg"}));
+  engine->enroll("B", imgs({"b_1.jpg", "b_2.jpg", "b_3.jpg"}));
+  const cv::Mat a4 = load_fixture("a_4.jpg");
+  for (const auto& frame : {testpaths::webcam_frame(a4, 170, 0.08),
+                            testpaths::webcam_frame(a4, -130, 1.0)}) {
+    auto r = engine->recognize(frame);
+    ASSERT_EQ(r.size(), 1u);
+    EXPECT_EQ(r[0].name, "A");
+  }
+  auto other = engine->recognize(testpaths::webcam_frame(load_fixture("c_1.jpg"), 170, 0.08));
+  ASSERT_EQ(other.size(), 1u);
+  EXPECT_EQ(other[0].name, "Unknown");
+}

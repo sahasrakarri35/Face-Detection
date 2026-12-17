@@ -14,7 +14,7 @@ face; anyone else gets an amber **Unknown** box.
 - **Streaming.** The page sends JPEG frames over a WebSocket, one at a time,
   and draws the boxes the server returns.
 - **Private by design.** Only names and embeddings are stored, never photos.
-- **Tested.** 73 GoogleTest cases cover unit logic, the real models, and the REST
+- **Tested.** 77 GoogleTest cases cover unit logic, the real models, and the REST
   and WebSocket API end to end.
 
 ## How it works
@@ -74,7 +74,7 @@ Using your system's own libraries is also possible (`--preset system`, which loo
 python scripts/download_models.py      # fetches YuNet + SFace into models/ (SHA-256 checked)
 cmake --preset default
 cmake --build --preset default
-ctest --preset default                 # 73 tests
+ctest --preset default                 # 77 tests
 ```
 
 Run from the repo root so the server finds `models/` and `web/`:

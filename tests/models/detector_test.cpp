@@ -97,3 +97,32 @@ TEST(Detector, LargeCloseUpFace) {
   cv::Point eye(cvRound(faces[0].row.at<float>(4)), cvRound(faces[0].row.at<float>(5)));
   EXPECT_TRUE(faces[0].box.contains(eye));
 }
+
+// Bad lighting: the frame at 8% brightness with noise, like a dim room.
+TEST(Detector, DimFaceIsFound) {
+  REQUIRE_MODELS();
+  Detector d(testpaths::yunet_path());
+  auto faces = d.detect(testpaths::webcam_frame(testpaths::load_fixture("a_4.jpg"), 170, 0.08));
+  EXPECT_EQ(faces.size(), 1u);
+}
+
+// Leaning out of frame: about half the face is past the left edge.
+TEST(Detector, HalfOutOfFrameFaceIsFound) {
+  REQUIRE_MODELS();
+  Detector d(testpaths::yunet_path());
+  auto faces = d.detect(testpaths::webcam_frame(testpaths::load_fixture("a_4.jpg"), -160, 1.0));
+  ASSERT_EQ(faces.size(), 1u);
+  EXPECT_EQ(faces[0].box.x, 0);  // clamped at the edge
+}
+
+// The lower cut-off must not invent faces in empty or busy scenes.
+TEST(Detector, NoFalseFacesInEmptyFrames) {
+  REQUIRE_MODELS();
+  Detector d(testpaths::yunet_path());
+  cv::Mat grey(480, 640, CV_8UC3, cv::Scalar(150, 150, 150)), noise(480, 640, CV_8UC3);
+  cv::RNG(3).fill(noise, cv::RNG::UNIFORM, 0, 256);
+  EXPECT_TRUE(d.detect(grey).empty());
+  EXPECT_TRUE(d.detect(noise).empty());
+  EXPECT_TRUE(d.detect(testpaths::load_fixture("noface.jpg")).empty());
+  EXPECT_TRUE(d.detect(testpaths::webcam_frame(testpaths::load_fixture("noface.jpg"), 170, 0.08)).empty());
+}

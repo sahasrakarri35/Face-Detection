@@ -7,7 +7,10 @@
 namespace facecore {
 
 namespace {
-constexpr float kScoreThreshold = 0.9f;
+// YuNet's own default is 0.9, which drops faces in dim light or partly out of
+// frame (their scores fall to ~0.7). 0.6 keeps those and still finds nothing
+// in empty, noisy or face-free scenes (see Detector.NoFalseFacesInEmptyFrames).
+constexpr float kScoreThreshold = 0.6f;
 constexpr float kNmsThreshold = 0.3f;
 // YuNet row: x, y, w, h, then 5 landmarks as (x, y) pairs, then the score.
 constexpr int kCoordColumns = 14;

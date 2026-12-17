@@ -10,6 +10,7 @@
 
 #include <nlohmann/json.hpp>
 #include <opencv2/imgcodecs.hpp>
+#include <opencv2/imgproc.hpp>
 
 namespace testpaths {
 
@@ -48,6 +49,27 @@ inline cv::Mat load_fixture(const std::string& name) {
 inline int expected_group_faces() {
   std::ifstream f(fixture("expected.json"));
   return nlohmann::json::parse(f)["group_faces"].get<int>();
+}
+
+// A 640x480 "webcam" frame: the photo scaled to 300x400 and placed at x = dx
+// on a grey background (negative dx pushes the face off the left edge), with
+// brightness scaled by `light` plus sensor-like noise when it is dim.
+// In a_4.jpg the face spans x = 80..231 of the placed photo.
+inline cv::Mat webcam_frame(const cv::Mat& photo, int dx, double light) {
+  cv::Mat frame(480, 640, CV_8UC3, cv::Scalar(150, 150, 150)), placed;
+  cv::resize(photo, placed, {300, 400});
+  const cv::Rect visible = cv::Rect(dx, 40, 300, 400) & cv::Rect(0, 0, 640, 480);
+  placed(cv::Rect(visible.x - dx, 0, visible.width, 400)).copyTo(frame(visible));
+  cv::Mat f;
+  frame.convertTo(f, CV_32F, light);
+  if (light < 1.0) {
+    cv::Mat noise(f.size(), CV_32FC3);
+    cv::RNG rng(7);
+    rng.fill(noise, cv::RNG::NORMAL, 0.0, 4.0);
+    f += noise;
+  }
+  f.convertTo(frame, CV_8U);
+  return frame;
 }
 
 }  // namespace testpaths
