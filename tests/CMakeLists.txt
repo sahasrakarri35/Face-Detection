@@ -23,3 +23,13 @@ add_executable(model_tests
 target_link_libraries(model_tests PRIVATE facecore GTest::gtest GTest::gtest_main)
 target_compile_definitions(model_tests PRIVATE ${FACECORE_TEST_DEFS})
 gtest_discover_tests(model_tests DISCOVERY_TIMEOUT 60)
+
+# The real server in-process, driven over HTTP and WebSocket (needs the models).
+add_executable(integration_tests
+  integration/api_test.cpp
+  integration/options_test.cpp
+)
+target_link_libraries(integration_tests PRIVATE face_server_lib ixwebsocket::ixwebsocket
+  GTest::gtest GTest::gtest_main)
+target_compile_definitions(integration_tests PRIVATE ${FACECORE_TEST_DEFS})
+gtest_discover_tests(integration_tests DISCOVERY_TIMEOUT 60)
