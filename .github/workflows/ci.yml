@@ -60,11 +60,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ninja-build libopencv-dev
           ORT=1.23.2
-          curl -sSL -o ort.tgz https://github.com/microsoft/onnxruntime/releases/download/v$ORT/onnxruntime-linux-x64-$ORT.tgz
+          ls -l /usr/lib/x86_64-linux-gnu/cmake/opencv4 | head -3 || true
+          curl -fsSL -o ort.tgz https://github.com/microsoft/onnxruntime/releases/download/v$ORT/onnxruntime-linux-x64-$ORT.tgz
           mkdir ort && tar -xzf ort.tgz -C ort --strip-components=1
           echo "ORT_ROOT=$PWD/ort" >> $GITHUB_ENV
       - name: Configure
-        run: cmake --preset dev -DBCV_BUILD_VISION=ON -DCMAKE_PREFIX_PATH=$ORT_ROOT -DORT_INCLUDE_DIR=$ORT_ROOT/include -DORT_LIBRARY=$ORT_ROOT/lib/libonnxruntime.so
+        run: cmake --preset dev -DBCV_BUILD_VISION=ON -DCMAKE_PREFIX_PATH=$ORT_ROOT -DORT_INCLUDE_DIR=$ORT_ROOT/include -DORT_LIBRARY=$ORT_ROOT/lib/libonnxruntime.so 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
       - name: Build
         run: cmake --build --preset dev 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
       - name: Annotate build errors
