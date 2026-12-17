@@ -1,0 +1,31 @@
+{
+  "problemMatcher": [
+    {
+      "owner": "msvc-error",
+      "pattern": [
+        {
+          "regexp": "^(?:\\s*\\d+>)?\\s*([^\\s].*?)\\((\\d+)(?:,(\\d+))?\\)\\s*:\\s+(?:fatal\\s+)?(error)\\s+(\\w+\\d+)\\s*:\\s*(.*)$",
+          "file": 1, "line": 2, "column": 3, "severity": 4, "code": 5, "message": 6
+        }
+      ]
+    },
+    {
+      "owner": "link-error",
+      "pattern": [
+        {
+          "regexp": "^\\s*(.*?)\\s*:\\s+(?:fatal\\s+)?(error)\\s+(LNK\\d+)\\s*:\\s*(.*)$",
+          "file": 1, "severity": 2, "code": 3, "message": 4
+        }
+      ]
+    },
+    {
+      "owner": "gcc-error",
+      "pattern": [
+        {
+          "regexp": "^(.*?):(\\d+):(\\d+):\\s+(?:fatal\\s+)?(error):\\s+(.*)$",
+          "file": 1, "line": 2, "column": 3, "severity": 4, "message": 5
+        }
+      ]
+    }
+  ]
+}

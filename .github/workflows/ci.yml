@@ -63,8 +63,11 @@ jobs:
       - name: Configure
         run: cmake --preset default -DVCPKG_TARGET_TRIPLET=${{ matrix.triplet }}
 
+      # Compiler and linker errors become annotations on the run page.
       - name: Build
-        run: cmake --build --preset default --parallel
+        run: |
+          echo "::add-matcher::.github/compiler-errors.json"
+          cmake --build --preset default --parallel
 
       - name: Show vcpkg and CMake errors
         if: failure()
