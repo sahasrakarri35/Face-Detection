@@ -159,17 +159,17 @@ Options parse_args(int argc, char** argv) {
 }
 
 void register_routes(App& app, facecore::FaceEngine& engine, const std::string& web_dir) {
-  CROW_ROUTE(app, "/api/people").methods(crow::HTTPMethod::GET)([&engine] {
+  CROW_ROUTE(app, "/api/people").methods(crow::HTTPMethod::Get)([&engine] {
     return list_people(engine);
   });
 
   CROW_ROUTE(app, "/api/people")
-      .methods(crow::HTTPMethod::POST)([&engine](const crow::request& req) {
+      .methods(crow::HTTPMethod::Post)([&engine](const crow::request& req) {
         return add_person(engine, req);
       });
 
   CROW_ROUTE(app, "/api/people/<int>")
-      .methods(crow::HTTPMethod::DELETE)([&engine](const crow::request& req, int64_t id) {
+      .methods(crow::HTTPMethod::Delete)([&engine](const crow::request& req, int64_t id) {
         if (!same_origin(req)) return error_response(403, "cross-site request refused");
         if (!engine.remove(id)) return error_response(404, "not found");
         return crow::response(204);
