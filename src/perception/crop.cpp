@@ -24,8 +24,8 @@ CropTransform make_crop(const Box& b, int in_w, int in_h, float padding) {
 std::array<float, 6> crop_affine(const CropTransform& t) {
     const float sx = static_cast<float>(t.in_w) / t.sw;
     const float sy = static_cast<float>(t.in_h) / t.sh;
-    return {sx, 0.0f, static_cast<float>(t.in_w) * 0.5f - sx * t.cx,
-            0.0f, sy, static_cast<float>(t.in_h) * 0.5f - sy * t.cy};
+    return {sx,   0.0f, static_cast<float>(t.in_w) * 0.5f - sx * t.cx,
+            0.0f, sy,   static_cast<float>(t.in_h) * 0.5f - sy * t.cy};
 }
 
 Keypoint input_to_source(const Keypoint& in, const CropTransform& t) {

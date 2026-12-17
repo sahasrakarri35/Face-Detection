@@ -118,12 +118,12 @@ TEST(YoloxRaw, DecodesGridCellThroughLetterbox) {
     auto out = raw_output(classes);
     // Stride-16 grid starts at row 64; cell (gx=1, gy=2) is row 64 + 2*4 + 1 = 73.
     float* r = &out[73 * row];
-    r[0] = 0.5f;           // cx = (0.5 + 1) * 16 = 24
-    r[1] = 0.25f;          // cy = (0.25 + 2) * 16 = 36
-    r[2] = std::log(2.0f); // w = 2 * 16 = 32
-    r[3] = 0.0f;           // h = 16
-    r[4] = 0.9f;           // objectness
-    r[5] = 0.8f;           // class 0
+    r[0] = 0.5f;            // cx = (0.5 + 1) * 16 = 24
+    r[1] = 0.25f;           // cy = (0.25 + 2) * 16 = 36
+    r[2] = std::log(2.0f);  // w = 2 * 16 = 32
+    r[3] = 0.0f;            // h = 16
+    r[4] = 0.9f;            // objectness
+    r[5] = 0.8f;            // class 0
     r[6] = 0.1f;
     Letterbox lb{0.5f, 64, 64};  // source is twice the input size
     auto d = decode_yolox_raw(out, 84, row, lb, 0.5f, 0);

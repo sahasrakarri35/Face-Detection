@@ -6,6 +6,7 @@ Windows and serves the newest frame as an MJPEG stream that bcv_live opens like 
     py -m pip install opencv-python
     py scripts/webcam_bridge.py                 # camera 0, WSL adapter address, port 8090
     py scripts/webcam_bridge.py --synthetic     # moving test pattern, no camera
+    py scripts/webcam_bridge.py --image p.jpg   # a still image with sensor-like noise
 
 Privacy: by default the server binds only to the Windows side of the WSL virtual network
 adapter, so it is not reachable from your LAN. Frames are never written to disk. The camera is
@@ -77,6 +78,19 @@ def synthetic_frames(width: int, height: int):
         cv2.putText(img, f"bcv synthetic {t:6.1f}s", (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.8,
                     (255, 255, 255), 2)
         yield True, img
+        time.sleep(1 / 30)
+
+
+def image_frames(path: str, width: int, height: int):
+    img = cv2.imread(path)
+    if img is None:
+        raise SystemExit(f"cannot read image {path}")
+    img = cv2.resize(img, (width, height))
+    rng = np.random.default_rng(0)
+    while True:
+        # Sensor-like noise so the frame is not byte-identical (the quality gate flags frozen video).
+        noise = rng.integers(-3, 4, img.shape, dtype=np.int16)
+        yield True, np.clip(img.astype(np.int16) + noise, 0, 255).astype(np.uint8)
         time.sleep(1 / 30)
 
 
@@ -161,6 +175,7 @@ def main() -> int:
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--quality", type=int, default=80)
     ap.add_argument("--synthetic", action="store_true", help="test pattern instead of a camera")
+    ap.add_argument("--image", help="stream a still image instead of a camera (testing)")
     args = ap.parse_args()
     sys.stdout.reconfigure(line_buffering=True)
 
@@ -170,14 +185,19 @@ def main() -> int:
         return 1
 
     latest = LatestFrame()
-    frames = (synthetic_frames(args.width, args.height) if args.synthetic
-              else camera_frames(args.camera, args.width, args.height, args.fps))
+    if args.image:
+        frames = image_frames(args.image, args.width, args.height)
+    elif args.synthetic:
+        frames = synthetic_frames(args.width, args.height)
+    else:
+        frames = camera_frames(args.camera, args.width, args.height, args.fps)
     threading.Thread(target=capture_loop, args=(frames, latest, args.quality),
                      daemon=True).start()
 
     server = ThreadingHTTPServer((host, args.port), make_handler(latest))
     server.daemon_threads = True
-    source = "synthetic pattern" if args.synthetic else f"camera {args.camera}"
+    source = (f"image {args.image}" if args.image else
+              "synthetic pattern" if args.synthetic else f"camera {args.camera}")
     print(f"[CAMERA ACTIVE] streaming {source} at http://{host}:{args.port}/stream.mjpg "
           "(Ctrl+C to stop)")
     try:

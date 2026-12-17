@@ -236,7 +236,9 @@ AppConfig parse_config(const std::string& yaml_text) {
                     {{"detector_score", &P::detector_score, Range::Unit},
                      {"detector_nms_iou", &P::detector_nms_iou, Range::Unit},
                      {"max_people", &P::max_people, Range::Positive},
-                     {"crop_padding", &P::crop_padding, Range::Positive}});
+                     {"crop_padding", &P::crop_padding, Range::Positive},
+                     {"detect_every_n_frames", &P::detect_every_n_frames, Range::Positive},
+                     {"intra_op_threads", &P::intra_op_threads}});
 
     if (const YAML::Node labels = root["labels"]; labels && !labels.IsNull()) {
         if (!labels.IsMap()) fail("labels", "expected a mapping");

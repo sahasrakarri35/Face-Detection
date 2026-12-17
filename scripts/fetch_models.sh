@@ -28,5 +28,9 @@ for m in manifest["models"]:
     with zipfile.ZipFile(archive) as z, z.open(m["archive_member"]) as src, open(dest + ".part", "wb") as out:
         out.write(src.read())
     os.replace(dest + ".part", dest)
+    with zipfile.ZipFile(archive) as z:
+        for member, name in m.get("extras", {}).items():
+            with z.open(member) as src, open(os.path.join("models", name), "wb") as out:
+                out.write(src.read())
     print(f"ready   {dest}")
 PY

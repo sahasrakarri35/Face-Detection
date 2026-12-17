@@ -26,7 +26,7 @@ struct TrackerConfig {
 
 // Stage 2: frames failing these checks make the state Unknown instead of a guess.
 struct QualityConfig {
-    float min_brightness = 40.0f;   // mean gray level, 0..255
+    float min_brightness = 40.0f;  // mean gray level, 0..255
     float max_brightness = 225.0f;
     float min_sharpness = 15.0f;    // variance of the Laplacian
     float max_frozen_ms = 2000.0f;  // identical frames for this long = camera stalled
@@ -38,6 +38,10 @@ struct PerceptionConfig {
     float detector_nms_iou = 0.45f;
     int max_people = 2;
     float crop_padding = 1.25f;
+    // Run the person detector every N frames; in between, crop the pose model from the previous
+    // frame's keypoints (much cheaper). 1 = detect on every frame.
+    int detect_every_n_frames = 5;
+    int intra_op_threads = 4;  // ONNX Runtime threads per model; 0 = runtime default
 };
 
 struct AppConfig {

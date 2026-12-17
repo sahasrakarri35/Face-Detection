@@ -33,7 +33,7 @@ std::vector<Detection> decode_yolox_raw(std::span<const float> out, int rows, in
                                         int class_filter);
 
 // Decodes a YOLOX export with NMS built in: rows of [x0, y0, x1, y1, score] in input pixels.
-std::vector<Detection> decode_yolox_nms(std::span<const float> out, int rows,
-                                        const Letterbox& lb, float score_threshold);
+std::vector<Detection> decode_yolox_nms(std::span<const float> out, int rows, const Letterbox& lb,
+                                        float score_threshold);
 
 }  // namespace bcv

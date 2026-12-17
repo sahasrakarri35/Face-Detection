@@ -80,6 +80,8 @@ perception:
   detector_nms_iou: 0.45
   max_people: 2
   crop_padding: 1.25
+  detect_every_n_frames: 5    # detector every 5th frame; pose crops from keypoints in between
+  intra_op_threads: 4         # measured fastest on a 2P+8E-core laptop CPU; 0 = runtime default
 
 # Display labels. Outputs are named for what is measured. Mapping "slumped" to "sulking" or
 # "inactive" to "lazy" describes mood or character, which the system does not measure; see the

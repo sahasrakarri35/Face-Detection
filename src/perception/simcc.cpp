@@ -18,9 +18,9 @@ std::vector<Keypoint> decode_simcc(std::span<const float> sx, std::span<const fl
         const auto ry = sy.subspan(static_cast<std::size_t>(i) * wy, static_cast<std::size_t>(wy));
         const auto mx = std::max_element(rx.begin(), rx.end());
         const auto my = std::max_element(ry.begin(), ry.end());
-        out[static_cast<std::size_t>(i)] = {
-            static_cast<float>(mx - rx.begin()) / split_ratio,
-            static_cast<float>(my - ry.begin()) / split_ratio, std::max(0.0f, std::min(*mx, *my))};
+        out[static_cast<std::size_t>(i)] = {static_cast<float>(mx - rx.begin()) / split_ratio,
+                                            static_cast<float>(my - ry.begin()) / split_ratio,
+                                            std::max(0.0f, std::min(*mx, *my))};
     }
     return out;
 }

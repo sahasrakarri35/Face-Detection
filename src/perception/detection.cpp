@@ -66,9 +66,8 @@ std::vector<Detection> decode_yolox_raw(std::span<const float> out, int rows, in
                 const float cy = (p[1] + static_cast<float>(gy)) * static_cast<float>(s);
                 const float w = std::exp(p[2]) * static_cast<float>(s);
                 const float h = std::exp(p[3]) * static_cast<float>(s);
-                dets.push_back(
-                    {unletterbox(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2, lb), best_score,
-                     best});
+                dets.push_back({unletterbox(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2, lb),
+                                best_score, best});
             }
         }
     }

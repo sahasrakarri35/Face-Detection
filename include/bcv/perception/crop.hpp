@@ -10,8 +10,8 @@ namespace bcv {
 // Top-down crop for the pose model, matching rtmlib / mmpose: centre on the person box, enlarge
 // by `padding`, then grow one side so the crop has the model input's aspect ratio.
 struct CropTransform {
-    float cx = 0, cy = 0;  // crop centre, source pixels
-    float sw = 0, sh = 0;  // crop size, source pixels
+    float cx = 0, cy = 0;    // crop centre, source pixels
+    float sw = 0, sh = 0;    // crop size, source pixels
     int in_w = 0, in_h = 0;  // model input size
 };
 

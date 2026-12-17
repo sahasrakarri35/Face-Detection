@@ -22,7 +22,20 @@ public:
             if (item_) ++dropped_;
             item_ = std::move(item);
         }
-        cv_.notify_one();
+        cv_.notify_all();
+    }
+
+    // Waits until the slot is empty, then stores the item. For sources that must not drop
+    // frames (video files). Returns false if the slot was closed first.
+    bool put_blocking(T item) {
+        {
+            std::unique_lock lock(mu_);
+            cv_.wait(lock, [&] { return !item_.has_value() || closed_; });
+            if (closed_) return false;
+            item_ = std::move(item);
+        }
+        cv_.notify_all();
+        return true;
     }
 
     // Waits up to `timeout` for an item. nullopt on timeout, or once closed and empty.
@@ -32,6 +45,8 @@ public:
         if (!item_) return std::nullopt;
         std::optional<T> out = std::move(item_);
         item_.reset();
+        lock.unlock();
+        cv_.notify_all();  // wake a blocked put_blocking()
         return out;
     }
 

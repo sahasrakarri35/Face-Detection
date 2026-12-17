@@ -6,11 +6,10 @@ absence** from whole-body keypoints (face + body + hands) over time.
 Core rule: models produce keypoints, pure functions produce metrics, and a temporal state machine
 produces states. No state is ever decided from a single frame or from the face alone.
 
-> **Status.** The deterministic core (features, temporal windows, calibration, fusion and state
-> machine, tracking, smoothing, config, JSONL events, replay) is implemented and tested. The
-> **live webcam path is not implemented yet**: capture, the image quality gate and the ONNX pose
-> estimator adapter (RTMW whole-body) are the next step. Today you run the system on recorded
-> keypoint traces with `bcv_replay`.
+> **Status.** The deterministic core and the live path both work: camera / video / stream ->
+> quality gate -> YOLOX-tiny person detector + RTMW whole-body pose (ONNX Runtime) -> tracking,
+> features, temporal scores, state machine -> overlay window + JSONL events (`bcv_live`).
+> Thresholds are untuned and accuracy on real people has not been measured yet (see limitations).
 
 ## States
 
@@ -31,7 +30,9 @@ caused it.
 ## Architecture
 
 ```
- keypoints (replay today; webcam + ONNX next)
+ [1] Capture       camera / file / MJPEG or RTSP stream, newest-frame handoff  src/vision
+ [2] Quality gate  brightness, blur, frozen camera                             src/vision
+ [3] Perception    YOLOX-tiny every N frames + RTMW-l-m pose (ONNX Runtime)    src/vision, src/perception
       |
  [4] Tracking      IoU tracker, sticky primary person, One-Euro smoothing    src/tracking
  [5] Features      EAR, MAR, trunk angle, head-down, neck ratio, motion      src/features (pure)
@@ -63,6 +64,49 @@ powershell -ExecutionPolicy Bypass -File scripts/dev.ps1 -BuildDir $env:TEMP\bcv
 `-BuildDir` keeps paths under MSVC's 260-character limit when the checkout path is long.
 If Windows **Smart App Control** is on, it blocks locally built unsigned test binaries; use
 `-BuildOnly` and rely on CI to run the tests.
+
+## Run live (webcam)
+
+Needs OpenCV and ONNX Runtime (`sudo apt install libopencv-dev libonnxruntime-dev pkg-config`);
+CMake builds `bcv_live` automatically when both are found (`-DBCV_BUILD_VISION=ON` to require it).
+
+```bash
+scripts/fetch_models.sh          # downloads + sha256-verifies the two models into models/
+cmake --preset release && cmake --build --preset release
+build/release/bcv_live --source 0 --models models --config config/default.yaml --events events.jsonl
+```
+
+`--source` takes a camera index, a video file, an `http://` / `rtsp://` URL, or `bridge`.
+Press `q` in the window (or Ctrl+C) to stop; `--no-window` runs headless. The first 30 s are
+calibration: sit normally and face the camera. At exit it prints FPS, p95 latency, dropped frames
+and the share of time spent `unknown`.
+
+**Windows + WSL2.** WSL2 cannot open a Windows webcam, so a small bridge streams it from Windows:
+
+```powershell
+py -m pip install opencv-python
+py scripts\webcam_bridge.py        # [CAMERA ACTIVE] ... http://<wsl-adapter>:8090/stream.mjpg
+```
+
+then in WSL: `build/release/bcv_live --source bridge --models models`. The bridge binds only to the
+WSL virtual adapter (not your LAN), never writes frames to disk, and releases the camera on exit.
+`--synthetic` and `--image file.jpg` stream test input without a camera. The overlay window opens
+through WSLg.
+
+### Measured performance (i5-1334U laptop, 2P+8E cores, CPU only, WSL2)
+
+| Stage | Median |
+|---|---|
+| Quality gate | ~1 ms |
+| YOLOX-tiny detector (416) | ~65 ms |
+| RTMW-l-m pose, one person (256x192) | ~90-120 ms |
+| `bcv_live` end to end via the bridge | **4.6 FPS, p95 441 ms** |
+
+This is below the 20 FPS / 100 ms target. Running ONNX Runtime with 4 threads was 2-3x faster
+than all 12 on this CPU; the detector runs every 5th frame and the pose crop tracks the previous
+keypoints in between. At ~5 FPS short blinks (< 200 ms) are often missed, so blink-rate signals are
+unreliable; PERCLOS, microsleeps, yawns, posture and motion work on timestamps and are unaffected.
+A smaller pose model or a GPU execution provider would be the next step.
 
 ## Run (replay)
 
@@ -107,9 +151,9 @@ CI (GitHub Actions) runs the suite on Ubuntu and macOS, an ASan + UBSan build, l
 
 ## Known limitations
 
-- **No live camera path yet.** Capture, quality gate and the ONNX pose adapter are not written.
-  Models (e.g. RTMW whole-body, YuNet) must be chosen, license-checked, pinned with checksums in
-  `models/manifest.json` and their real tensor shapes inspected before the adapter is written.
+- **Below real-time on a laptop CPU** (about 5 FPS, see above); blink-rate signals suffer most.
+- **Model licence:** RTMW weights were trained partly on COCO-WholeBody, which rtmlib flags as
+  possibly non-commercial. This project is personal / non-commercial; re-check before any other use.
 - **Synthetic tests are not evidence of real-world accuracy.** All scenario tests use generated
   keypoints. Thresholds have not been tuned or validated on real recordings, and no per-state
   precision/recall has been measured yet.
