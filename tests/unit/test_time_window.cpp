@@ -101,9 +101,10 @@ TEST(EventCounter, CountsInsideTrailingWindow) {
     c.add(0);
     c.add(30000);
     c.add(59999);
-    EXPECT_EQ(c.count(60000), 2);  // event at 0 is at now - span: outside (now - span, now]
-    EXPECT_EQ(c.count(119999), 1);  // 59999 is still inside (59999, 119999]
-    EXPECT_EQ(c.count(120000), 0);
+    // The window is (now - span, now]: open at the old end, closed at the new end.
+    EXPECT_EQ(c.count(60000), 2);
+    EXPECT_EQ(c.count(119998), 1);
+    EXPECT_EQ(c.count(119999), 0);
 }
 
 TEST(EventCounter, RateScalesToRequestedPeriod) {
