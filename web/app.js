@@ -38,6 +38,39 @@ async function startCamera() {
   }
 }
 
+// Covered-lens check: a covered or blocked camera gives a frame that is
+// almost black, or almost one flat colour. Shown after ~1.5 s of that, hidden
+// as soon as the picture comes back.
+const COVER_CHECK_MS = 500;
+const COVER_CHECKS_TO_WARN = 3;
+const probe = Object.assign(document.createElement("canvas"), { width: 32, height: 24 });
+const probeCtx = probe.getContext("2d", { willReadFrequently: true });
+const coveredEl = document.getElementById("camera-covered");
+let darkChecks = 0;
+
+function frameLooksCovered() {
+  probeCtx.drawImage(video, 0, 0, probe.width, probe.height);
+  const px = probeCtx.getImageData(0, 0, probe.width, probe.height).data;
+  let sum = 0;
+  let sumSq = 0;
+  const n = px.length / 4;
+  for (let i = 0; i < px.length; i += 4) {
+    const luma = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+    sum += luma;
+    sumSq += luma * luma;
+  }
+  const mean = sum / n;
+  const spread = Math.sqrt(Math.max(0, sumSq / n - mean * mean));
+  return (mean < 35 && spread < 15) || spread < 4;
+}
+
+function checkCovered() {
+  if (video.readyState < 2) return;  // no frame yet
+  darkChecks = frameLooksCovered() ? darkChecks + 1 : 0;
+  coveredEl.hidden = darkChecks < COVER_CHECKS_TO_WARN;
+}
+setInterval(checkCovered, COVER_CHECK_MS);
+
 // Crops the centre 4:3 area of whatever the camera delivers (many give 16:9
 // even when asked for 640x480), matching the CSS object-fit: cover view, so
 // the boxes the server returns line up with what is on screen.

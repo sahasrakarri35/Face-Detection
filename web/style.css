@@ -127,7 +127,8 @@ input[type="text"], #name {
 
 .muted { color: var(--muted); font-size: 0.9rem; }
 .error { color: var(--error); }
-#camera-error {
+#camera-error,
+.notice {
   color: #000;
   background: #fff;
   border-radius: 8px;

@@ -26,3 +26,4 @@ person with a webcam can check. Run the server from the repo root, then open
       localhost and reload. The page shows the message explaining how to allow it.
 - [ ] **No lag build-up.** Leave the page running for 2 minutes and move around. Boxes
       keep following your face with no growing delay; the fps counter stays steady.
+- [ ] Cover the camera lens: after about 1.5 s, "The camera is being blocked" appears under the video; uncover it and the message goes away.
