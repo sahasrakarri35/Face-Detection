@@ -1,0 +1,79 @@
+#include <gtest/gtest.h>
+
+#include <nlohmann/json.hpp>
+
+#include "facecore/protocol.hpp"
+
+using namespace facecore;
+using nlohmann::json;
+
+TEST(Protocol, ParsesLittleEndianId) {
+  std::string msg("\x2A\x00\x00\x00JPEGDATA", 12);
+  uint32_t id = 999;
+  std::vector<uchar> jpeg;
+  ASSERT_TRUE(parse_frame(msg, id, jpeg));
+  EXPECT_EQ(id, 42u);
+  EXPECT_EQ(std::string(jpeg.begin(), jpeg.end()), "JPEGDATA");
+}
+
+TEST(Protocol, ParsesHighBytesOfId) {
+  std::string msg("\x01\x02\x03\x04X", 5);
+  uint32_t id = 0;
+  std::vector<uchar> jpeg;
+  ASSERT_TRUE(parse_frame(msg, id, jpeg));
+  EXPECT_EQ(id, 0x04030201u);
+}
+
+TEST(Protocol, TooShortIsRejected) {
+  uint32_t id = 999;
+  std::vector<uchar> jpeg;
+  EXPECT_FALSE(parse_frame(std::string("\x01\x00", 2), id, jpeg));
+  EXPECT_EQ(id, 0u);
+
+  id = 999;
+  EXPECT_FALSE(parse_frame(std::string("\x05\x00\x00\x00", 4), id, jpeg));
+  EXPECT_EQ(id, 5u);
+}
+
+TEST(Protocol, ResultsJsonShape) {
+  std::vector<Result> faces{{cv::Rect(10, 20, 30, 40), "Ada", 0.71f}};
+  auto j = json::parse(results_json(7, faces));
+  EXPECT_EQ(j["frame_id"], 7);
+  ASSERT_EQ(j["faces"].size(), 1u);
+  const auto& f = j["faces"][0];
+  EXPECT_EQ(f["x"], 10);
+  EXPECT_EQ(f["y"], 20);
+  EXPECT_EQ(f["w"], 30);
+  EXPECT_EQ(f["h"], 40);
+  EXPECT_EQ(f["name"], "Ada");
+  EXPECT_NEAR(f["score"].get<double>(), 0.71, 1e-5);
+}
+
+TEST(Protocol, EmptyFacesIsEmptyArray) {
+  auto j = json::parse(results_json(1, {}));
+  ASSERT_TRUE(j["faces"].is_array());
+  EXPECT_TRUE(j["faces"].empty());
+}
+
+TEST(Protocol, NameEscapingRoundTrips) {
+  const std::string name = u8"Zoë \"Z\" O'Neil";
+  std::vector<Result> faces{{cv::Rect(0, 0, 1, 1), name, 0.5f}};
+  auto j = json::parse(results_json(1, faces));
+  EXPECT_EQ(j["faces"][0]["name"].get<std::string>(), name);
+}
+
+TEST(Protocol, BadFrameJson) {
+  EXPECT_EQ(json::parse(bad_frame_json(3)), json({{"frame_id", 3}, {"error", "bad_frame"}}));
+}
+
+TEST(Protocol, PersonJson) {
+  EXPECT_EQ(person_json(Person{5, "Ada", 3}), json({{"id", 5}, {"name", "Ada"}, {"samples", 3}}));
+}
+
+TEST(Protocol, CleanName) {
+  EXPECT_EQ(clean_name("  Ada  "), std::optional<std::string>("Ada"));
+  EXPECT_EQ(clean_name("   "), std::nullopt);
+  EXPECT_EQ(clean_name(""), std::nullopt);
+  EXPECT_EQ(clean_name(std::string(64, 'a')), std::optional<std::string>(std::string(64, 'a')));
+  EXPECT_EQ(clean_name(std::string(65, 'a')), std::nullopt);
+}
