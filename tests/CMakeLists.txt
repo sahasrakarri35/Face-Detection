@@ -6,6 +6,7 @@ set(FACECORE_TEST_DEFS FACECORE_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 # Pure unit tests: no models needed.
 add_executable(unit_tests
   unit/smoke_test.cpp
+  unit/matcher_test.cpp
 )
 target_link_libraries(unit_tests PRIVATE facecore GTest::gtest GTest::gtest_main)
 target_compile_definitions(unit_tests PRIVATE ${FACECORE_TEST_DEFS})

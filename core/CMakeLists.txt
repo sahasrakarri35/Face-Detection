@@ -1,5 +1,6 @@
 add_library(facecore STATIC
   src/version.cpp
+  src/matcher.cpp
 )
 target_include_directories(facecore PUBLIC include)
 target_compile_features(facecore PUBLIC cxx_std_17)
