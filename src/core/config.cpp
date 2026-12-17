@@ -5,6 +5,7 @@
 #include <cmath>
 #include <fstream>
 #include <sstream>
+#include <type_traits>
 #include <variant>
 #include <vector>
 
@@ -19,9 +20,11 @@ enum class Range { Any, NonNegative, Unit, Positive };
 
 template <typename T>
 struct Field {
+    using Member = std::variant<float T::*, std::int64_t T::*, int T::*, bool T::*>;
+    Field(const char* n, Member m, Range r = Range::NonNegative) : name(n), member(m), range(r) {}
     const char* name;
-    std::variant<float T::*, std::int64_t T::*, int T::*, bool T::*> member;
-    Range range = Range::NonNegative;
+    Member member;
+    Range range;
 };
 
 [[noreturn]] void fail(const std::string& key, const std::string& why) {

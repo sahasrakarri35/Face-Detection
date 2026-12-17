@@ -21,11 +21,14 @@ jobs:
       - name: Configure
         run: cmake --preset dev
       - name: Build
-        run: cmake --build --preset dev
+        run: cmake --build --preset dev 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
+      - name: Annotate build errors
+        if: failure()
+        run: python3 scripts/build_annotations.py build.log
       - name: Test
         run: ctest --preset dev --output-junit junit.xml
       - name: Annotate failures
-        if: failure()
+        if: failure() && hashFiles('build/*/junit.xml') != ''
         run: python3 scripts/junit_annotations.py build/dev/junit.xml
 
   sanitizers:
@@ -35,14 +38,16 @@ jobs:
       - uses: actions/checkout@v5
       - run: sudo apt-get update && sudo apt-get install -y ninja-build
       - run: cmake --preset asan
-      - run: cmake --build --preset asan
+      - run: cmake --build --preset asan 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
+      - if: failure()
+        run: python3 scripts/build_annotations.py build.log
       - name: Test
         env:
           UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
           ASAN_OPTIONS: detect_leaks=1
         run: ctest --preset asan --output-junit junit.xml
       - name: Annotate failures
-        if: failure()
+        if: failure() && hashFiles('build/*/junit.xml') != ''
         run: python3 scripts/junit_annotations.py build/asan/junit.xml
 
   coverage:
@@ -51,7 +56,9 @@ jobs:
       - uses: actions/checkout@v5
       - run: sudo apt-get update && sudo apt-get install -y ninja-build gcovr
       - run: cmake --preset coverage
-      - run: cmake --build --preset coverage
+      - run: cmake --build --preset coverage 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
+      - if: failure()
+        run: python3 scripts/build_annotations.py build.log
       - run: ctest --preset coverage
       - name: Coverage gates
         run: python3 scripts/coverage_gate.py build/coverage

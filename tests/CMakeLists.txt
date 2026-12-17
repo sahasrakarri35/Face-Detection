@@ -17,6 +17,10 @@ add_executable(bcv_tests
   replay/test_scenarios.cpp
 )
 target_link_libraries(bcv_tests PRIVATE bcv_core GTest::gtest_main GTest::gmock nlohmann_json::nlohmann_json)
+# Tests use partial designated initializers (FsmConfig{.asleep_dwell_ms = 1500}) on purpose.
+if(NOT MSVC)
+  target_compile_options(bcv_tests PRIVATE -Wno-missing-field-initializers)
+endif()
 target_include_directories(bcv_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_definitions(bcv_tests PRIVATE BCV_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 gtest_discover_tests(bcv_tests DISCOVERY_TIMEOUT 60 DISCOVERY_MODE PRE_TEST)
