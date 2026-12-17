@@ -4,6 +4,8 @@ add_library(facecore STATIC
   src/protocol.cpp
   src/detector.cpp
   src/embedder.cpp
+  src/sqlite_store.cpp
+  src/face_engine.cpp
 )
 target_include_directories(facecore PUBLIC include)
 target_compile_features(facecore PUBLIC cxx_std_17)

@@ -8,6 +8,7 @@ add_executable(unit_tests
   unit/smoke_test.cpp
   unit/matcher_test.cpp
   unit/protocol_test.cpp
+  unit/sqlite_store_test.cpp
 )
 target_link_libraries(unit_tests PRIVATE facecore GTest::gtest GTest::gtest_main)
 target_compile_definitions(unit_tests PRIVATE ${FACECORE_TEST_DEFS})
@@ -17,6 +18,7 @@ gtest_discover_tests(unit_tests)
 add_executable(model_tests
   models/detector_test.cpp
   models/embedder_test.cpp
+  models/face_engine_test.cpp
 )
 target_link_libraries(model_tests PRIVATE facecore GTest::gtest GTest::gtest_main)
 target_compile_definitions(model_tests PRIVATE ${FACECORE_TEST_DEFS})
