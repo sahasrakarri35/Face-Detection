@@ -70,3 +70,20 @@ TEST_F(Ws, ShortMessage) {
   EXPECT_EQ(*r, nlohmann::json({{"frame_id", 0}, {"error", "bad_frame"}}));
   EXPECT_FALSE(c.closed);
 }
+
+TEST_F(Ws, ForeignOriginIsRefused) {
+  WsClient c(ws_url(), {{"Origin", "http://evil.example"}});
+  EXPECT_FALSE(c.open);
+}
+
+TEST_F(Ws, SameOriginIsAccepted) {
+  WsClient c(ws_url(), {{"Origin", base}});
+  EXPECT_TRUE(c.open);
+}
+
+TEST_F(Ws, OversizedMessageClosesConnection) {
+  WsClient c(ws_url());
+  ASSERT_TRUE(c.open);
+  c.send_frame(1, std::string(5 * 1024 * 1024, 'x'));
+  EXPECT_TRUE(c.wait_closed(std::chrono::seconds(10)));
+}

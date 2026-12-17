@@ -77,3 +77,11 @@ TEST(Protocol, CleanName) {
   EXPECT_EQ(clean_name(std::string(64, 'a')), std::optional<std::string>(std::string(64, 'a')));
   EXPECT_EQ(clean_name(std::string(65, 'a')), std::nullopt);
 }
+
+TEST(Protocol, CleanNameRejectsInvalidUtf8) {
+  EXPECT_FALSE(facecore::clean_name("Zo\xEB"));          // Latin-1 byte
+  EXPECT_FALSE(facecore::clean_name("Ab\xC3"));          // truncated sequence
+  EXPECT_FALSE(facecore::clean_name("\xED\xA0\x80x"));   // UTF-16 surrogate
+  EXPECT_FALSE(facecore::clean_name("\xC0\xAF"));        // overlong encoding
+  EXPECT_EQ(facecore::clean_name("Zo\xC3\xAB \xF0\x9F\x99\x82"), "Zo\xC3\xAB \xF0\x9F\x99\x82");
+}

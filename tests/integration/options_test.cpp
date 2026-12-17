@@ -18,16 +18,18 @@ TEST(Options, Defaults) {
   EXPECT_EQ(o.db, "data/people.db");
   EXPECT_FLOAT_EQ(o.threshold, 0.363f);
   EXPECT_EQ(o.web, "web/");
+  EXPECT_EQ(o.bind, "127.0.0.1");
 }
 
 TEST(Options, Overrides) {
   auto o = parse({"--port", "9000", "--models", "m", "--db", "x.db", "--threshold", "0.5",
-                  "--web", "w"});
+                  "--web", "w", "--bind", "0.0.0.0"});
   EXPECT_EQ(o.port, 9000);
   EXPECT_EQ(o.models, "m");
   EXPECT_EQ(o.db, "x.db");
   EXPECT_FLOAT_EQ(o.threshold, 0.5f);
   EXPECT_EQ(o.web, "w");
+  EXPECT_EQ(o.bind, "0.0.0.0");
 }
 
 TEST(OptionsDeathTest, UnknownFlagExits2) {

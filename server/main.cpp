@@ -27,10 +27,10 @@ int main(int argc, char** argv) {
     server::App app;
     app.loglevel(crow::LogLevel::Warning);
     server::register_routes(app, engine, opts.web);
-    std::printf("face_server %s on http://localhost:%d (threshold %.3f, db %s)\n",
-                facecore::version(), opts.port, opts.threshold, opts.db.c_str());
+    std::printf("face_server %s on http://localhost:%d (listening on %s) (threshold %.3f, db %s)\n",
+                facecore::version(), opts.port, opts.bind.c_str(), opts.threshold, opts.db.c_str());
     std::fflush(stdout);
-    app.port(static_cast<uint16_t>(opts.port)).multithreaded().run();
+    app.bindaddr(opts.bind).port(static_cast<uint16_t>(opts.port)).multithreaded().run();
   } catch (const std::exception& e) {
     std::fprintf(stderr, "face_server: %s\n", e.what());
     return 1;

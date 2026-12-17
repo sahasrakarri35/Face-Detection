@@ -16,6 +16,8 @@ namespace {
 
 constexpr size_t kMinImages = 3;
 constexpr size_t kMaxImages = 10;
+constexpr size_t kMaxUploadBytes = 60u * 1024 * 1024;  // 10 large phone photos
+constexpr uint64_t kMaxFrameBytes = 4u * 1024 * 1024;  // a 640x480 JPEG is ~50 KB
 
 crow::response json_response(int code, const nlohmann::json& body) {
   crow::response res(code, body.dump());
@@ -35,11 +37,24 @@ bool is_multipart(const crow::request& req) {
   return req.get_header_value("Content-Type").rfind("multipart/form-data", 0) == 0;
 }
 
+// Browsers send Origin on cross-site requests. Requests without one come from
+// non-browser clients (curl, tests) and are allowed; requests from another
+// site's page are refused so it can't add, delete or watch through this server.
+bool same_origin(const crow::request& req) {
+  const std::string origin = req.get_header_value("Origin");
+  if (origin.empty()) return true;
+  // Compare host[:port] only; the scheme varies (http, https, or ws from
+  // non-browser WebSocket clients) but another site always has another host.
+  const auto sep = origin.find("://");
+  if (sep == std::string::npos) return false;
+  return origin.substr(sep + 3) == req.get_header_value("Host");
+}
+
 [[noreturn]] void usage_and_exit(const char* bad) {
   std::fprintf(stderr,
                "unrecognized or invalid argument: %s\n"
                "usage: face_server [--port N] [--models DIR] [--db FILE] [--threshold F] "
-               "[--web DIR]\n",
+               "[--web DIR] [--bind ADDR]\n",
                bad);
   std::exit(2);
 }
@@ -51,6 +66,8 @@ crow::response list_people(facecore::FaceEngine& engine) {
 }
 
 crow::response add_person(facecore::FaceEngine& engine, const crow::request& req) {
+  if (!same_origin(req)) return error_response(403, "cross-site request refused");
+  if (req.body.size() > kMaxUploadBytes) return error_response(413, "upload too large");
   if (!is_multipart(req)) return error_response(400, "multipart/form-data required");
   crow::multipart::message form(req);
 
@@ -65,7 +82,7 @@ crow::response add_person(facecore::FaceEngine& engine, const crow::request& req
       raw_name = part.body;
     } else if (field == "images") {
       images.push_back(cv::imdecode(std::vector<uchar>(part.body.begin(), part.body.end()),
-                                    cv::IMREAD_UNCHANGED));
+                                    cv::IMREAD_COLOR));  // applies EXIF rotation
     }
   }
   auto name = facecore::clean_name(raw_name);
@@ -95,9 +112,15 @@ std::string recognize_frame(facecore::FaceEngine& engine, const std::string& mes
   uint32_t frame_id = 0;
   std::vector<uchar> jpeg;
   if (!facecore::parse_frame(message, frame_id, jpeg)) return facecore::bad_frame_json(frame_id);
-  cv::Mat frame = cv::imdecode(jpeg, cv::IMREAD_COLOR);
-  if (frame.empty()) return facecore::bad_frame_json(frame_id);
-  return facecore::results_json(frame_id, engine.recognize(frame));
+  try {
+    cv::Mat frame = cv::imdecode(jpeg, cv::IMREAD_COLOR);
+    if (frame.empty()) return facecore::bad_frame_json(frame_id);
+    return facecore::results_json(frame_id, engine.recognize(frame));
+  } catch (const std::exception& e) {
+    // An exception escaping onmessage would stall this connection for good.
+    CROW_LOG_WARNING << "frame " << frame_id << " failed: " << e.what();
+    return facecore::bad_frame_json(frame_id);
+  }
 }
 
 crow::response serve_file(const std::string& web_dir, const std::string& path) {
@@ -123,6 +146,7 @@ Options parse_args(int argc, char** argv) {
       else if (flag == "--db") o.db = value;
       else if (flag == "--threshold") o.threshold = std::stof(value);
       else if (flag == "--web") o.web = value;
+      else if (flag == "--bind") o.bind = value;
       else usage_and_exit(flag.c_str());
     } catch (const std::logic_error&) {  // stoi / stof failures
       usage_and_exit(value);
@@ -142,15 +166,20 @@ void register_routes(App& app, facecore::FaceEngine& engine, const std::string& 
       });
 
   CROW_ROUTE(app, "/api/people/<int>")
-      .methods(crow::HTTPMethod::DELETE)([&engine](int64_t id) {
+      .methods(crow::HTTPMethod::DELETE)([&engine](const crow::request& req, int64_t id) {
+        if (!same_origin(req)) return error_response(403, "cross-site request refused");
         if (!engine.remove(id)) return error_response(404, "not found");
         return crow::response(204);
       });
 
   CROW_WEBSOCKET_ROUTE(app, "/ws/recognize")
+      .max_payload(kMaxFrameBytes)
+      .onaccept([](const crow::request& req, void**) { return same_origin(req); })
       .onmessage([&engine](crow::websocket::connection& conn, const std::string& data,
                            bool is_binary) {
         if (!is_binary) return;  // text messages are not part of the protocol
+        // max_payload caps single frames; this catches fragmented messages.
+        if (data.size() > kMaxFrameBytes) return conn.close("frame too large");
         conn.send_text(recognize_frame(engine, data));
       });
 

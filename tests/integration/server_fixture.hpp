@@ -9,6 +9,7 @@
 #include <filesystem>
 #include <fstream>
 #include <future>
+#include <map>
 #include <mutex>
 #include <optional>
 #include <sstream>
@@ -73,20 +74,25 @@ struct ServerFixture : ::testing::Test {
   };
 
   Resp request(const std::string& method, const std::string& path, const std::string& body = "",
-               const std::string& content_type = "") {
+               const std::string& content_type = "",
+               const std::map<std::string, std::string>& headers = {}) {
     ix::HttpClient client;
     auto args = client.createRequest();
     args->connectTimeout = 5;
     args->transferTimeout = 30;
     if (!content_type.empty()) args->extraHeaders["Content-Type"] = content_type;
+    for (const auto& [k, v] : headers) args->extraHeaders[k] = v;
     auto r = client.request(base + path, method, body, args);
     return {r->statusCode, r->body};
   }
 
   Resp get(const std::string& path) { return request("GET", path); }
-  Resp del(const std::string& path) { return request("DELETE", path); }
+  Resp del(const std::string& path, const std::map<std::string, std::string>& headers = {}) {
+    return request("DELETE", path, "", "", headers);
+  }
 
-  Resp post_person(const std::string& name, const std::vector<Upload>& images) {
+  Resp post_person(const std::string& name, const std::vector<Upload>& images,
+                   const std::map<std::string, std::string>& headers = {}) {
     const std::string b = "----facecoreBoundary7MA4YWxk";
     std::string body;
     body += "--" + b + "\r\nContent-Disposition: form-data; name=\"name\"\r\n\r\n" + name + "\r\n";
@@ -95,13 +101,14 @@ struct ServerFixture : ::testing::Test {
               img.filename + "\"\r\nContent-Type: image/jpeg\r\n\r\n" + img.bytes + "\r\n";
     }
     body += "--" + b + "--\r\n";
-    return request("POST", "/api/people", body, "multipart/form-data; boundary=" + b);
+    return request("POST", "/api/people", body, "multipart/form-data; boundary=" + b, headers);
   }
 
   // Minimal blocking WebSocket client for /ws/recognize.
   struct WsClient {
-    explicit WsClient(const std::string& url) {
+    explicit WsClient(const std::string& url, const ix::WebSocketHttpHeaders& headers = {}) {
       ws.setUrl(url);
+      ws.setExtraHeaders(headers);
       ws.disableAutomaticReconnection();
       ws.setOnMessageCallback([this](const ix::WebSocketMessagePtr& m) {
         std::lock_guard<std::mutex> lk(mu);
@@ -122,6 +129,11 @@ struct ServerFixture : ::testing::Test {
       ws.sendBinary(msg + payload);
     }
     void send_raw(const std::string& bytes) { ws.sendBinary(bytes); }
+
+    bool wait_closed(std::chrono::seconds timeout) {
+      std::unique_lock<std::mutex> lk(mu);
+      return cv.wait_for(lk, timeout, [this] { return closed; });
+    }
 
     std::optional<nlohmann::json> next(std::chrono::seconds timeout = std::chrono::seconds(15)) {
       std::unique_lock<std::mutex> lk(mu);

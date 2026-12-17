@@ -1,5 +1,8 @@
 #include "server_fixture.hpp"
 
+#include <opencv2/core.hpp>
+#include <opencv2/imgcodecs.hpp>
+
 using Api = ServerFixture;
 
 namespace {
@@ -94,4 +97,61 @@ TEST_F(Api, ServesIndex) {
   auto r = get("/");
   EXPECT_EQ(r.status, 200);
   EXPECT_NE(r.body.find("<video"), std::string::npos);
+}
+
+namespace {
+// Stores the photo rotated 90° counter-clockwise and tags it EXIF orientation 6
+// ("rotate 90° clockwise to display"), the way phones save portrait shots.
+Upload exif_rotated(const std::string& name) {
+  cv::Mat img = testpaths::load_fixture(name), turned;
+  cv::rotate(img, turned, cv::ROTATE_90_COUNTERCLOCKWISE);
+  std::vector<uchar> jpeg;
+  cv::imencode(".jpg", turned, jpeg);
+  const unsigned char exif[] = {
+      0xFF, 0xE1, 0x00, 0x22, 'E', 'x', 'i', 'f', 0, 0,         // APP1, length 34
+      'I', 'I', 0x2A, 0x00, 0x08, 0x00, 0x00, 0x00,             // TIFF header, IFD at 8
+      0x01, 0x00,                                               // 1 entry
+      0x12, 0x01, 0x03, 0x00, 0x01, 0x00, 0x00, 0x00, 0x06, 0x00, 0x00, 0x00,  // Orientation=6
+      0x00, 0x00, 0x00, 0x00};                                  // no next IFD
+  std::string bytes(jpeg.begin(), jpeg.begin() + 2);            // SOI
+  bytes.append(reinterpret_cast<const char*>(exif), sizeof(exif));
+  bytes.append(jpeg.begin() + 2, jpeg.end());
+  return {"rot_" + name, bytes};
+}
+}  // namespace
+
+TEST_F(Api, ExifRotatedPhotosEnroll) {
+  auto r = post_person("A", {exif_rotated("a_1.jpg"), exif_rotated("a_2.jpg"),
+                             exif_rotated("a_3.jpg")});
+  EXPECT_EQ(r.status, 201) << r.body;
+}
+
+TEST_F(Api, InvalidUtf8NameIs400) {
+  auto r = post_person("Zo\xEB", a_images());
+  EXPECT_EQ(r.status, 400);
+  EXPECT_EQ(get("/api/people").json().size(), 0u);
+}
+
+TEST_F(Api, ForeignOriginPostIs403) {
+  auto r = post_person("A", a_images(), {{"Origin", "http://evil.example"}});
+  EXPECT_EQ(r.status, 403);
+  EXPECT_EQ(get("/api/people").json().size(), 0u);
+}
+
+TEST_F(Api, SameOriginPostIsAllowed) {
+  auto r = post_person("A", a_images(), {{"Origin", base}});
+  EXPECT_EQ(r.status, 201) << r.body;
+}
+
+TEST_F(Api, ForeignOriginDeleteIs403) {
+  auto id = post_person("A", a_images()).json()["id"].get<int64_t>();
+  auto r = del("/api/people/" + std::to_string(id), {{"Origin", "http://evil.example"}});
+  EXPECT_EQ(r.status, 403);
+  EXPECT_EQ(get("/api/people").json().size(), 1u);
+}
+
+TEST_F(Api, OversizedUploadIs413) {
+  std::vector<Upload> big{{"big.jpg", std::string(61 * 1024 * 1024, 'x')},
+                          fixture_upload("a_1.jpg"), fixture_upload("a_2.jpg")};
+  EXPECT_EQ(post_person("A", big).status, 413);
 }
