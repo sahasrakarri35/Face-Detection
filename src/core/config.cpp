@@ -184,6 +184,7 @@ AppConfig parse_config(const std::string& yaml_text) {
                      {"inactive_dwell_ms", &F::inactive_dwell_ms},
                      {"absent_dwell_ms", &F::absent_dwell_ms},
                      {"max_gap_ms", &F::max_gap_ms, Range::Positive},
+                     {"candidate_grace_ms", &F::candidate_grace_ms},
                      {"eyes_closed_enter", &F::eyes_closed_enter, Range::Unit},
                      {"eyes_closed_exit", &F::eyes_closed_exit, Range::Unit},
                      {"asleep_motion_enter", &F::asleep_motion_enter, Range::Unit},

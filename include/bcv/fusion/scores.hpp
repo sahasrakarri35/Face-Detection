@@ -11,7 +11,7 @@ struct Scores {
     float eyes_closed = 0.0f;  // instantaneous eye closure, 0 open .. 1 closed
     float motion = 1.0f;       // body motion, 1 = at or above the active reference
     float hand_activity = 1.0f;
-    float perclos = 0.0f;              // fraction of the last 60 s with eyes >= 80% closed
+    float perclos = 0.0f;  // fraction of the last 60 s with eyes >= 80% closed
     float yawns_per_10min = 0.0f;
     float nods_per_min = 0.0f;
     float long_blinks_per_min = 0.0f;

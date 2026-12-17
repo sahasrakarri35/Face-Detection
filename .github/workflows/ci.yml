@@ -67,15 +67,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - name: clang-format
-        run: |
-          files=$(find include src tests apps -name '*.hpp' -o -name '*.cpp')
-          clang-format --version
-          if ! clang-format --dry-run -Werror $files; then
-            clang-format -i $files
-            for f in $(git diff --name-only); do
-              d=$(git diff -U0 "$f" | tail -n +5 | head -c 2500 | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')
-              echo "::error file=$f,title=clang-format::$d"
-            done
-            exit 1
-          fi
+      - name: clang-format version
+        run: clang-format --version
+      - name: clang-format shard 0
+        if: success() || failure()
+        run: python3 scripts/format_annotations.py 0 5 $(find include src tests apps -name '*.hpp' -o -name '*.cpp')
+      - name: clang-format shard 1
+        if: success() || failure()
+        run: python3 scripts/format_annotations.py 1 5 $(find include src tests apps -name '*.hpp' -o -name '*.cpp')
+      - name: clang-format shard 2
+        if: success() || failure()
+        run: python3 scripts/format_annotations.py 2 5 $(find include src tests apps -name '*.hpp' -o -name '*.cpp')
+      - name: clang-format shard 3
+        if: success() || failure()
+        run: python3 scripts/format_annotations.py 3 5 $(find include src tests apps -name '*.hpp' -o -name '*.cpp')
+      - name: clang-format shard 4
+        if: success() || failure()
+        run: python3 scripts/format_annotations.py 4 5 $(find include src tests apps -name '*.hpp' -o -name '*.cpp')

@@ -10,8 +10,7 @@ namespace bcv {
 // Angle in degrees between the hip-midpoint -> shoulder-midpoint line and image vertical.
 // 0 is upright; grows as the trunk leans or collapses sideways.
 std::optional<float> trunk_angle_deg(const Keypoint& l_shoulder, const Keypoint& r_shoulder,
-                                     const Keypoint& l_hip, const Keypoint& r_hip,
-                                     float min_score);
+                                     const Keypoint& l_hip, const Keypoint& r_hip, float min_score);
 
 // Absolute angle in degrees of the shoulder line versus image horizontal.
 std::optional<float> shoulder_roll_deg(const Keypoint& l_shoulder, const Keypoint& r_shoulder,

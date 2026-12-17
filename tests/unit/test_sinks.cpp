@@ -42,7 +42,7 @@ TEST(JsonlSink, OneObjectPerLine) {
     std::string line;
     int n = 0;
     while (std::getline(in, line)) {
-        EXPECT_NO_THROW((void)nlohmann::json::parse(line));
+        EXPECT_TRUE(nlohmann::json::parse(line).is_object());
         ++n;
     }
     EXPECT_EQ(n, 2);
@@ -59,7 +59,7 @@ TEST(JsonlSink, EscapesLabels) {
 TEST(JsonlSink, InvalidUtf8IsReplacedNotThrown) {
     Event e = sample();
     e.label = std::string("bad\xff");
-    EXPECT_NO_THROW((void)nlohmann::json::parse(to_json_line(e)));
+    EXPECT_TRUE(nlohmann::json::parse(to_json_line(e)).is_object());
 }
 
 TEST(JsonlSink, NonFiniteMetricsAreOmitted) {

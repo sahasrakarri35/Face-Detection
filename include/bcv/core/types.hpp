@@ -47,13 +47,13 @@ inline constexpr std::size_t kBodyCount = 17;
 // 68-point face (iBUG 300-W order) starts here.
 inline constexpr std::size_t kFaceBegin = 23;
 inline constexpr std::size_t face(std::size_t i68) { return kFaceBegin + i68; }
-inline constexpr std::size_t kEyeA = face(36);       // 6 points: 36..41
-inline constexpr std::size_t kEyeB = face(42);       // 6 points: 42..47
-inline constexpr std::size_t kInnerMouth = face(60); // 8 points: 60..67
+inline constexpr std::size_t kEyeA = face(36);        // 6 points: 36..41
+inline constexpr std::size_t kEyeB = face(42);        // 6 points: 42..47
+inline constexpr std::size_t kInnerMouth = face(60);  // 8 points: 60..67
 inline constexpr std::size_t kChin = face(8);
 
-inline constexpr std::size_t kLeftHandBegin = 91;   // 21 points
-inline constexpr std::size_t kRightHandBegin = 112; // 21 points
+inline constexpr std::size_t kLeftHandBegin = 91;    // 21 points
+inline constexpr std::size_t kRightHandBegin = 112;  // 21 points
 }  // namespace wb
 
 }  // namespace bcv

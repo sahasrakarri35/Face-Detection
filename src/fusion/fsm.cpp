@@ -86,9 +86,14 @@ State BehaviorFsm::update(const Scores& s, std::int64_t ts_ms) {
         // Nobody in view: say we do not know until absence is confirmed.
         set_state(State::Unknown, ts_ms);
     }
-    if (!pending_ || *pending_ != c) {
+    if (pending_ && *pending_ == c) {
+        pending_last_seen_ = ts_ms;
+    } else if (!pending_ || ts_ms - pending_last_seen_ > cfg_.candidate_grace_ms) {
         pending_ = c;
         pending_since_ = ts_ms;
+        pending_last_seen_ = ts_ms;
+    } else {
+        return state_;  // brief excursion to another candidate: keep the pending one
     }
     if (ts_ms - pending_since_ >= dwell_ms(c)) {
         set_state(c, ts_ms);

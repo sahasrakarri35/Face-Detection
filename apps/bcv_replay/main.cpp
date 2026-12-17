@@ -40,7 +40,8 @@ int main(int argc, char** argv) {
     if (input.empty()) return usage();
 
     try {
-        const bcv::AppConfig cfg = config.empty() ? bcv::default_config() : bcv::load_config(config);
+        const bcv::AppConfig cfg =
+            config.empty() ? bcv::default_config() : bcv::load_config(config);
         std::ifstream in(input);
         if (!in) {
             std::cerr << "bcv_replay: cannot read '" << input << "'\n";

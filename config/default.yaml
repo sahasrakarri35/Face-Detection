@@ -36,6 +36,7 @@ fsm:
   inactive_dwell_ms: 120000
   absent_dwell_ms: 30000
   max_gap_ms: 2000
+  candidate_grace_ms: 1000
   eyes_closed_enter: 0.8
   eyes_closed_exit: 0.5
   asleep_motion_enter: 0.2

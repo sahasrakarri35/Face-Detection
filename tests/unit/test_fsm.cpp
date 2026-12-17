@@ -221,11 +221,33 @@ TEST(BehaviorFsm, OldTimestampsAreIgnored) {
     EXPECT_FALSE(fsm.last_transition().has_value());
 }
 
-TEST(BehaviorFsm, ChangingCandidateRestartsDwell) {
+TEST(BehaviorFsm, NewCandidateStartsItsOwnDwellAfterGrace) {
     BehaviorFsm fsm{fast()};
     feed(fsm, kAlert, 0, 500);
-    feed(fsm, kSlumped, 600, 1200);  // 600 ms of slump
-    feed(fsm, kIdle, 1300, 1900);    // 600 ms of idle
-    EXPECT_EQ(fsm.state(), State::Alert);
-    EXPECT_EQ(feed(fsm, kIdle, 2000, 2300), State::Inactive);
+    feed(fsm, kSlumped, 600, 1200);  // 600 ms of slump, last seen at 1200
+    // Idle frames inside the 1 s grace do not replace the slump candidate; at 2300 the grace has
+    // expired and idle starts its own 1 s dwell.
+    EXPECT_EQ(feed(fsm, kIdle, 1300, 3200), State::Alert);
+    EXPECT_EQ(fsm.update(kIdle, 3300), State::Inactive);
+}
+
+TEST(BehaviorFsm, BriefOtherCandidateDoesNotRestartDwell) {
+    // A normal blink makes "asleep" the candidate for a frame or two; it must not reset the
+    // inactivity dwell of a still person.
+    BehaviorFsm fsm{fast()};
+    feed(fsm, kAlert, 0, 500);
+    feed(fsm, kIdle, 600, 1000);
+    fsm.update(kClosed, 1100);
+    fsm.update(kClosed, 1200);
+    EXPECT_EQ(feed(fsm, kIdle, 1300, 1500), State::Alert);
+    EXPECT_EQ(fsm.update(kIdle, 1600), State::Inactive);  // 1000 ms after 600
+}
+
+TEST(BehaviorFsm, EvidenceForCurrentStateResetsPending) {
+    BehaviorFsm fsm{fast()};
+    feed(fsm, kAlert, 0, 500);
+    feed(fsm, kIdle, 600, 1000);
+    fsm.update(kAlert, 1100);
+    EXPECT_EQ(feed(fsm, kIdle, 1200, 2100), State::Alert);
+    EXPECT_EQ(fsm.update(kIdle, 2200), State::Inactive);
 }

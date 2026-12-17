@@ -18,6 +18,10 @@ struct FsmConfig {
     std::int64_t inactive_dwell_ms = 120000;
     std::int64_t absent_dwell_ms = 30000;
     std::int64_t max_gap_ms = 2000;  // longer gaps between frames reset to Unknown
+    // While a candidate is pending, frames pointing at a *different* new state for up to this
+    // long do not restart its dwell (a blink must not reset an inactivity timer). Frames that
+    // support the current state always reset it, which keeps flicker rejection.
+    std::int64_t candidate_grace_ms = 1000;
 
     float eyes_closed_enter = 0.8f;
     float eyes_closed_exit = 0.5f;
@@ -70,6 +74,7 @@ private:
     State state_ = State::Unknown;
     std::optional<State> pending_;
     std::int64_t pending_since_ = 0;
+    std::int64_t pending_last_seen_ = 0;
     std::optional<std::int64_t> last_ts_;
     std::optional<Transition> transition_;
 };
