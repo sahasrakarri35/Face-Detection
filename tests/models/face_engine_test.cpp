@@ -124,12 +124,14 @@ TEST(FaceEngineRestart, LoadsExistingPeople) {
                       kDefaultThreshold);
     engine.enroll("A", {load_fixture("a_1.jpg"), load_fixture("a_2.jpg"), load_fixture("a_3.jpg")});
   }
-  SqliteStore store(path);
-  FaceEngine engine(Detector(testpaths::yunet_path()), Embedder(testpaths::sface_path()), store,
-                    kDefaultThreshold);
-  auto r = engine.recognize(load_fixture("a_4.jpg"));
-  ASSERT_EQ(r.size(), 1u);
-  EXPECT_EQ(r[0].name, "A");
+  {
+    SqliteStore store(path);
+    FaceEngine engine(Detector(testpaths::yunet_path()), Embedder(testpaths::sface_path()),
+                      store, kDefaultThreshold);
+    auto r = engine.recognize(load_fixture("a_4.jpg"));
+    ASSERT_EQ(r.size(), 1u);
+    EXPECT_EQ(r[0].name, "A");
+  }  // close the database first: Windows can't delete a file that is open
   std::filesystem::remove_all(dir);
 }
 
