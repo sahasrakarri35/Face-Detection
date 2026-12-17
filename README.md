@@ -1,6 +1,6 @@
-# Face-Detection
+# Face Recognition Web App
 
-[![CI](https://github.com/sahasrakarri35/Face-Detection/actions/workflows/ci.yml/badge.svg)](https://github.com/sahasrakarri35/Face-Detection/actions/workflows/ci.yml)
+[![CI](https://github.com/sahasrakarri35/face-recognition-webapp/actions/workflows/ci.yml/badge.svg)](https://github.com/sahasrakarri35/face-recognition-webapp/actions/workflows/ci.yml)
 
 Live face recognition in the browser, powered by a C++17 server: point your
 webcam at someone you've added and a green box with their name follows their
@@ -83,6 +83,10 @@ Run from the repo root so the server finds `models/` and `web/`:
 ./build/server/face_server                      # Linux / WSL
 .\build\server\Release\face_server.exe          # Windows
 ```
+
+> **WSL with the repo on the Windows drive (`/mnt/c/...`):** SQLite can't lock
+> files there ("database is locked"), so keep the database in WSL's own
+> filesystem: `./build/server/face_server --db ~/face-data/people.db`.
 
 Open <http://localhost:8080>, allow the camera, then use **Add person** to save
 3–10 photos of someone (snapshots or uploads). Each photo must show only their
