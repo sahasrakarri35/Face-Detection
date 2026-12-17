@@ -62,7 +62,7 @@ main {
 }
 
 /* Mirror the picture so it feels like a mirror; boxes are mirrored in JS. */
-.video-wrap video { transform: scaleX(-1); }
+.video-wrap video { transform: scaleX(-1); object-fit: cover; }
 
 .panel {
   flex: 1;

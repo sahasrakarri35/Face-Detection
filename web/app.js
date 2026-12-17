@@ -38,8 +38,16 @@ async function startCamera() {
   }
 }
 
+// Crops the centre 4:3 area of whatever the camera delivers (many give 16:9
+// even when asked for 640x480), matching the CSS object-fit: cover view, so
+// the boxes the server returns line up with what is on screen.
 function captureBlob() {
-  grabCtx.drawImage(video, 0, 0, WIDTH, HEIGHT);
+  const vw = video.videoWidth || WIDTH;
+  const vh = video.videoHeight || HEIGHT;
+  const scale = Math.min(vw / WIDTH, vh / HEIGHT);
+  const sw = WIDTH * scale;
+  const sh = HEIGHT * scale;
+  grabCtx.drawImage(video, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, WIDTH, HEIGHT);
   return new Promise((resolve) => grab.toBlob(resolve, "image/jpeg", JPEG_QUALITY));
 }
 
