@@ -14,7 +14,7 @@ face; anyone else gets an amber **Unknown** box.
 - **Streaming.** The page sends JPEG frames over a WebSocket, one at a time,
   and draws the boxes the server returns.
 - **Private by design.** Only names and embeddings are stored, never photos.
-- **Tested.** 63 GoogleTest cases cover unit logic, the real models, and the REST
+- **Tested.** 73 GoogleTest cases cover unit logic, the real models, and the REST
   and WebSocket API end to end.
 
 ## How it works
@@ -74,7 +74,7 @@ Using your system's own libraries is also possible (`--preset system`, which loo
 python scripts/download_models.py      # fetches YuNet + SFace into models/ (SHA-256 checked)
 cmake --preset default
 cmake --build --preset default
-ctest --preset default                 # 63 tests
+ctest --preset default                 # 73 tests
 ```
 
 Run from the repo root so the server finds `models/` and `web/`:
@@ -95,6 +95,7 @@ face.
 | `--db FILE` | `data/people.db` | SQLite file (created if missing) |
 | `--threshold F` | `0.363` | Cosine similarity needed to name a face |
 | `--web DIR` | `web/` | Static files |
+| `--bind ADDR` | `127.0.0.1` | Listen address; only this machine by default (`0.0.0.0` opens it to your network) |
 
 A manual browser checklist is in [docs/manual-test.md](docs/manual-test.md).
 
@@ -105,7 +106,10 @@ A manual browser checklist is in [docs/manual-test.md](docs/manual-test.md).
 | `GET` | `/api/people` | | `200` `[{"id","name","samples"}]` | |
 | `POST` | `/api/people` | multipart: `name` + 3–10 `images` | `201` person | `400` `{"error","image_index"?}`, e.g. `"no face found"` / `"more than one face found"` |
 | `DELETE` | `/api/people/{id}` | | `204` | `404` |
-| WS | `/ws/recognize` | binary: `frame_id` (u32 little-endian) + JPEG | text: `{"frame_id","faces":[{"x","y","w","h","name","score"}]}` | `{"frame_id","error":"bad_frame"}` (connection stays open) |
+| WS | `/ws/recognize` | binary: `frame_id` (u32 little-endian) + JPEG (max 4 MB) | text: `{"frame_id","faces":[{"x","y","w","h","name","score"}]}` | `{"frame_id","error":"bad_frame"}` (connection stays open) |
+
+Requests from another website's page (a browser `Origin` that isn't this
+server) get `403`, and WebSocket connections from them are refused.
 
 ## Project layout
 
