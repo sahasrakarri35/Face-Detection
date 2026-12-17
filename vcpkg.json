@@ -1,0 +1,16 @@
+{
+  "name": "face-recognition-webapp",
+  "version-string": "0.1.0",
+  "dependencies": [
+    {
+      "name": "opencv4",
+      "default-features": false,
+      "features": ["dnn", "jpeg", "png"]
+    },
+    "crow",
+    "sqlite3",
+    "nlohmann-json",
+    "gtest",
+    "ixwebsocket"
+  ]
+}

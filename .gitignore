@@ -1,0 +1,5 @@
+build/
+models/
+data/
+*.db
+CMakeUserPresets.json
