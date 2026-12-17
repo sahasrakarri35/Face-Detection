@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Face Recognition</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Face Recognition</h1>
+    <p class="status"><span id="conn" class="pill">Connecting…</span> <span id="fps">0.0 fps</span></p>
+  </header>
+
+  <main>
+    <section class="stage">
+      <div class="video-wrap">
+        <video id="video" width="640" height="480" autoplay playsinline muted></video>
+        <canvas id="overlay" width="640" height="480"></canvas>
+      </div>
+      <p id="camera-error" class="error" hidden>
+        Camera access was blocked. Click the camera icon in the address bar, choose
+        <strong>Allow</strong> for localhost, then reload the page.
+      </p>
+    </section>
+
+    <aside class="panel">
+      <h2>People</h2>
+      <ul id="people"></ul>
+      <p id="people-empty" class="muted">No one added yet.</p>
+
+      <details id="add">
+        <summary>Add person</summary>
+        <form id="add-form">
+          <label>Name <input id="name" maxlength="64" required autocomplete="off"></label>
+          <div class="row">
+            <button type="button" id="snap">Capture snapshot</button>
+            <label class="file">or upload photos
+              <input id="files" type="file" accept="image/jpeg,image/png" multiple>
+            </label>
+          </div>
+          <p class="muted">Add 3 to 10 photos, each showing only this person's face.</p>
+          <div id="thumbs"></div>
+          <p id="add-error" class="error" hidden></p>
+          <button type="submit" id="save">Save</button>
+        </form>
+      </details>
+    </aside>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
