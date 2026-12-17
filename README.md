@@ -1,6 +1,6 @@
 # Face Recognition Web App
 
-[![CI](https://github.com/sahasrakarri35/face-recognition-webapp/actions/workflows/ci.yml/badge.svg)](https://github.com/sahasrakarri35/face-recognition-webapp/actions/workflows/ci.yml)
+[![CI](https://github.com/sahasrakarri35/Face-Detection/actions/workflows/ci.yml/badge.svg)](https://github.com/sahasrakarri35/Face-Detection/actions/workflows/ci.yml)
 
 Live face recognition in the browser, powered by a C++17 server: point your
 webcam at someone you've added and a green box with their name follows their
